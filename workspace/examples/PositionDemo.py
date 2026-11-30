@@ -1,11 +1,12 @@
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # allow running this file directly
+import config
 
 from xarm.wrapper import XArmAPI
 from libraries.xarm_support.xarm_support import moveToJointAngles, home_joint_angles
 
-robot_ip = '192.168.1.193'  # Replace with your robot's IP address
+robot_ip = config.ROBOT_IP  # IP-adres aanpassen in workspace/config.py
 
 SPEED = 50  # mm/s, keep low for a demo
 

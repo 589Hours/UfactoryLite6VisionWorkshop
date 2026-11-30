@@ -52,12 +52,22 @@ De zes gewrichtshoeken in graden.
 
 **Foutafhandeling:** geeft de SDK een foutcode terug, dan wordt er een melding geprint met `code`, `error_code` en `warn_code`. Daarna worden fouten en waarschuwingen gewist, wordt de motor weer ingeschakeld en gaat de robot terug naar mode 0, state 0. De beweging zelf wordt niet opnieuw geprobeerd; roep de functie dan zelf opnieuw aan.
 
+## Gripper (Lite 6 klemgripper)
+
+| Functie | Beschrijving |
+|---------|--------------|
+| `gripper_open(robot)` | Opent de gripper (object loslaten) en wacht `GRIPPER_TIME` seconden |
+| `gripper_close(robot)` | Sluit de gripper (object vastpakken) en wacht `GRIPPER_TIME` seconden |
+| `gripper_stop(robot)` | Zet de motor van de gripper uit; de gripper blijft in zijn stand |
+
+De instellingen staan in `workspace\config.py`. Met `GRIPPER_INVERTED = True` (standaard) wordt voor openen `close_lite6_gripper()` en voor sluiten `open_lite6_gripper()` van de SDK aangeroepen, zoals de pick-and-place voorbeelden altijd al deden. Gaat de gripper bij `gripper_open` juist dicht, zet dan `GRIPPER_INVERTED = False`.
+
 ## Vooraf gedefinieerde posities
 
 | Naam | Type | Waarde |
 |------|------|--------|
 | `home_pose` | `xarm_pose` | x=250, y=0, z=400, roll=180, pitch=0, yaw=0 |
-| `observation_pose` | `xarm_pose` | x=210, y=0, z=350, roll=180, pitch=0, yaw=0 (om foto's van het werkvlak te maken) |
+| `observation_pose` | `xarm_pose` | x=215, y=0, z=350, roll=180, pitch=0, yaw=0 (om foto's van het werkvlak te maken) |
 | `left_pose` | `xarm_pose` | x=250, y=-200, z=400, roll=180, pitch=0, yaw=0 |
 | `right_pose` | `xarm_pose` | x=250, y=200, z=400, roll=180, pitch=0, yaw=0 |
 | `home_joint_angles` | `xarm_jointAngles` | 0°, 0°, 90°, 0°, 90°, 0° (veilige uitgangspositie) |

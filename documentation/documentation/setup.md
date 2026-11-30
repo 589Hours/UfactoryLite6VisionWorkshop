@@ -13,7 +13,7 @@ Plaats de robot op de bijgevoegde montageplaat en zorg dat deze stevig is bevest
 Verbind de robot met de voeding en zorg dat deze correct is aangesloten. Sluit tevens de noodstop aan.
 ![Image](../images/robot_ip.jpg)
 
-Noteer het IP-adres van de robot, deze heb je later nodig om verbinding te maken met de robot via je development-computer. Je kunt dit IP-adres vinden op de sticker aan de (rechtsonder)achterzijde van de robot.
+Noteer het IP-adres van de robot, deze heb je later nodig om verbinding te maken met de robot via je development-computer. Je kunt dit IP-adres vinden op de sticker aan de (rechtsonder)achterzijde van de robot. Vul het in bij `ROBOT_IP` in het bestand `workspace/config.py`; alle voorbeelden en tools gebruiken die waarde.
 
 ## Netwerkverbinding opzetten
 :::::::{card} 

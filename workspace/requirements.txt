@@ -1,10 +1,8 @@
-xarm-python-sdk
-keyboard
-numpy
-opencv-python
-Pillow
-easygui
-torch
-ultralytics
-roboflow
-pandas
+# Python-pakketten voor de workshop (getest met Python 3.12).
+# Installeren: pip install -r requirements.txt
+xarm-python-sdk==1.18.4
+numpy==2.5.4
+opencv-python==5.0.0.93
+Pillow==13.0.0
+easygui==0.98.3
+keyboard==0.13.5

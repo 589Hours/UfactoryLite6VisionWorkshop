@@ -8,6 +8,7 @@ from libraries.vision.image_functions import *
 from libraries.vision.enums import *
 from libraries.vision.math_functions import euclidean_dist_2_pts
 from libraries.xarm_support.xarm_support import xarm_pose
+from libraries.vision.debug import show_detector_window
 
 class ObjectDetector:
     def __init__(self, obj_type, obj_color, workspace_ratio=1.0, ret_image_bool=False):
@@ -15,7 +16,8 @@ class ObjectDetector:
         self._im_thresh = None
 
         self._obj_type = obj_type
-        self._nb_sides = 0#obj_type.value
+        # Number of sides to look for: SQUARE = 4, CIRCLE = -1, ANY = 0 (see ObjectType)
+        self._nb_sides = obj_type
         self._obj_color = obj_color
         self._ret_image_bool = ret_image_bool
 
@@ -73,11 +75,11 @@ class ObjectDetector:
             status = False#CommandStatus.MARKERS_NOT_FOUND
             print("Vision Node - Markers Not Found !")
             return status, result_pose, "", "", img
-        cv2.imshow("Work", im_work)
+        show_detector_window("Work", im_work)
 
         # Generating threshold image with HSV
         im_thresh = self.image_preprocess_with_hsv(im_work, use_s_prime=False)
-        cv2.imshow("Threshold", im_thresh)
+        show_detector_window("Threshold", im_thresh)
 
         # Extracting biggest blob from image. This will correspond to the object
         cx, cy, angle, obj_type, obj_color, im_draw = self.extract_biggest_blob(im_thresh)

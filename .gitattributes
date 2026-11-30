@@ -1,0 +1,21 @@
+# Normaliseer regeleinden in de repository (LF), Windows-checkouts krijgen CRLF
+* text=auto
+*.py text eol=crlf
+*.md text eol=crlf
+*.json text
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+
+# Binaire bestanden
+*.png binary
+*.jpg binary
+*.pdf binary
+*.3mf binary
+*.stl binary
+*.SLDPRT binary
+*.STL binary
+*.vsdx binary
+*.pt binary
+*.onnx binary
+*.pptx binary

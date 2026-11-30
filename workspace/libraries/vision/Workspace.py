@@ -1,13 +1,18 @@
 import json
 import math
-import numpy as np
-from libraries.vision.transform_functions import *
-from libraries.xarm_support.xarm_support import *
-
-from cv2 import *
+from libraries.xarm_support.xarm_support import xarm_pose
 
 
 class Workspace:
+    """
+    Calibrated workspace: the robot poses of the four markers.
+
+    Marker numbering (as seen by the camera from the observation pose):
+        1 = UpperLeftPose, 2 = UpperRightPose, 3 = LowerRightPose, 4 = LowerLeftPose
+
+    Relative positions from the ObjectDetector (x_rel: top -> bottom, y_rel: left -> right,
+    both 0..1) are converted to robot coordinates with to_robot().
+    """
 
     def __init__(self):
 
@@ -15,170 +20,110 @@ class Workspace:
         self.UpperRightPose = xarm_pose(x=1000.0, y=-1000.0, z=0.1, roll=0, pitch=0, yaw=0) # 2
         self.LowerRightPose = xarm_pose(x=1000.0, y=500.0, z=0.1, roll=0, pitch=0, yaw=0) # 3
         self.LowerLeftPose = xarm_pose(x=-1000.0, y=500.0, z=0.1, roll=0, pitch=0, yaw=0) # 4
-        self.orgin = xarm_pose(x=0, y=0, z=0, roll=0, pitch=1.57, yaw=0)
-        #self.calculate_parameters();
+        # Origin = marker 1; yaw in radians = rotation of the upper edge (marker 1 -> 2) relative to the robot y-axis
+        self.origin = xarm_pose(x=0, y=0, z=0, roll=180, pitch=0, yaw=0)
+        self.width = 0.0
+        self.height = 0.0
+
+    @property
+    def orgin(self):
+        """Old (misspelled) name of origin, kept so existing programs keep working."""
+        return self.origin
 
     def calculate_parameters(self):
-        self.orgin.x = self.UpperLeftPose.x
-        self.orgin.y = self.UpperLeftPose.y
+        self.origin.x = self.UpperLeftPose.x
+        self.origin.y = self.UpperLeftPose.y
+
+        # Upper edge: marker 1 -> marker 2
         a = self.UpperRightPose.x - self.UpperLeftPose.x
         b = self.UpperRightPose.y - self.UpperLeftPose.y
-        self.width = math.sqrt((math.pow(a, 2) + math.pow(b, 2)))
+        self.width = math.hypot(a, b)
+        self.origin.yaw = math.atan2(a, b)
 
-        self.orgin.yaw = math.asin(a/self.width)
-        #print("Width: " + str(self.width))
-        #print("Yaw (graden): " + str(np.rad2deg(self.orgin.yaw)))
-
+        # Left edge: marker 1 -> marker 4
         a = self.LowerLeftPose.x - self.UpperLeftPose.x
         b = self.LowerLeftPose.y - self.UpperLeftPose.y
+        self.height = math.hypot(a, b)
 
-        self.height = math.sqrt((math.pow(a, 2) + math.pow(b, 2)))
-        #print("Height: " + str(self.height))
-        self.orgin.z = (self.UpperRightPose.z + self.UpperLeftPose.z + self.LowerRightPose.z + self.LowerLeftPose.z) / 4
-        #print("Orgin: " + str(self.orgin))
+        self.origin.z = (self.UpperRightPose.z + self.UpperLeftPose.z + self.LowerRightPose.z + self.LowerLeftPose.z) / 4
 
     def set(self, _upper_left_pose, _upper_right_pose, _lower_right_pose, _lower_left_pose):
         self.LowerRightPose = _lower_right_pose
         self.LowerLeftPose = _lower_left_pose
         self.UpperRightPose = _upper_right_pose
         self.UpperLeftPose = _upper_left_pose
-        self.calculate_parameters();
+        self.calculate_parameters()
 
     def get(self):
         return self.UpperRightPose, self.UpperLeftPose, self.LowerRightPose, self.LowerLeftPose
 
+    def is_valid(self, min_size=20.0):
+        """True when the four corners are distinct (at least min_size mm apart)."""
+        return self.width >= min_size and self.height >= min_size
+
     def to_json(self):
         poses_json = {}
-
-        poses_json["UpperLeftPose"] = {}
-        poses_json["UpperLeftPose"]['x'] = self.UpperLeftPose.x
-        poses_json["UpperLeftPose"]['y'] = self.UpperLeftPose.y
-        poses_json["UpperLeftPose"]['z'] = self.UpperLeftPose.z
-
-        poses_json["UpperRightPose"] = {}
-        poses_json["UpperRightPose"]['x'] = self.UpperRightPose.x
-        poses_json["UpperRightPose"]['y'] = self.UpperRightPose.y
-        poses_json["UpperRightPose"]['z'] = self.UpperRightPose.z
-
-
-        poses_json["LowerRightPose"] = {}
-        poses_json["LowerRightPose"]['x'] = self.LowerRightPose.x
-        poses_json["LowerRightPose"]['y'] = self.LowerRightPose.y
-        poses_json["LowerRightPose"]['z'] = self.LowerRightPose.z
-
-        poses_json["LowerLeftPose"] = {}
-        poses_json["LowerLeftPose"]['x'] = self.LowerLeftPose.x
-        poses_json["LowerLeftPose"]['y'] = self.LowerLeftPose.y
-        poses_json["LowerLeftPose"]['z'] = self.LowerLeftPose.z
-
-        json_string = json.dumps(poses_json)
-        return json_string
+        for name in ("UpperLeftPose", "UpperRightPose", "LowerRightPose", "LowerLeftPose"):
+            pose = getattr(self, name)
+            poses_json[name] = {'x': pose.x, 'y': pose.y, 'z': pose.z}
+        return json.dumps(poses_json)
 
     def from_json(self, json_string):
         poses_json = json.loads(json_string)
         try:
-            self.UpperRightPose.x = poses_json["UpperRightPose"]['x']
-            self.UpperRightPose.y = poses_json["UpperRightPose"]['y']
-            self.UpperRightPose.z = poses_json["UpperRightPose"]['z']
-
-            self.UpperLeftPose.x = poses_json["UpperLeftPose"]['x']
-            self.UpperLeftPose.y = poses_json["UpperLeftPose"]['y']
-            self.UpperLeftPose.z = poses_json["UpperLeftPose"]['z']
-
-            self.LowerRightPose.x = poses_json["LowerRightPose"]['x']
-            self.LowerRightPose.y = poses_json["LowerRightPose"]['y']
-            self.LowerRightPose.z = poses_json["LowerRightPose"]['z']
-
-            self.LowerLeftPose.x = poses_json["LowerLeftPose"]['x']
-            self.LowerLeftPose.y = poses_json["LowerLeftPose"]['y']
-            self.LowerLeftPose.z = poses_json["LowerLeftPose"]['z']
-            self.calculate_parameters();
+            for name in ("UpperLeftPose", "UpperRightPose", "LowerRightPose", "LowerLeftPose"):
+                pose = getattr(self, name)
+                pose.x = poses_json[name]['x']
+                pose.y = poses_json[name]['y']
+                pose.z = poses_json[name]['z']
+            self.calculate_parameters()
         except KeyError as ke:
             print('Key Not Found in Poses Dictionary:', ke)
             return False
         return True
 
-    if 1:
-        def get_pose(self, x_rel, y_rel, yaw_rel, yaw_center=None):
-            # simple way, better to implement vectors
+    def load(self, file_name):
+        """Read the workspace from a JSON file. Raises ValueError for an invalid or degenerate file."""
+        with open(file_name) as inputfile:
+            if not self.from_json(inputfile.read()):
+                raise ValueError("Invalid workspace file: " + file_name)
+        if not self.is_valid():
+            raise ValueError("Workspace file contains (almost) identical corner points, calibrate again: "
+                             + file_name)
 
-            pose = xarm_pose(x=0, y=0, z=0, roll=0, pitch=0, yaw=0)
+    def save(self, file_name):
+        with open(file_name, 'w') as outfile:
+            outfile.write(self.to_json())
 
-            # x-direction
-            rel_x_ws = self.height * x_rel
-            print("rel x: " + str(rel_x_ws))
-            abs_x_ws = self.orgin.x + rel_x_ws
-            pose.x = abs_x_ws
+    def to_robot(self, x_rel, y_rel):
+        """
+        Convert a relative workspace position to robot coordinates (mm) by bilinear
+        interpolation between the four corner poses.
 
-            # y-direction
-            rel_y_ws = self.width * y_rel
-            print("rel y: " + str(rel_y_ws))
-            abs_y_ws = self.orgin.y + rel_y_ws
-            pose.y = abs_y_ws
+        :param x_rel: 0 = upper edge (markers 1-2), 1 = lower edge (markers 4-3)
+        :param y_rel: 0 = left edge (markers 1-4), 1 = right edge (markers 2-3)
+        :return: x, y, z in robot coordinates
+        """
+        ul, ur = self.UpperLeftPose, self.UpperRightPose
+        ll, lr = self.LowerLeftPose, self.LowerRightPose
 
-            # x-direction
-            pose.z = self.orgin.z
-            pose.pitch = self.orgin.pitch
-            pose.roll = self.orgin.roll
+        def interp(attr):
+            top = getattr(ul, attr) + (getattr(ur, attr) - getattr(ul, attr)) * y_rel
+            bottom = getattr(ll, attr) + (getattr(lr, attr) - getattr(ll, attr)) * y_rel
+            return top + (bottom - top) * x_rel
 
-            # yaw-orientation
-            pose.yaw = self.orgin.yaw + yaw_rel
+        return interp('x'), interp('y'), interp('z')
 
-            return pose
-    else:
+    def get_pose(self, x_rel, y_rel, yaw_rel=0.0, roll=180, pitch=0):
+        """
+        Robot pose (mm, degrees) for a relative workspace position, with the gripper pointing down.
 
-        def get_pose(self, x_rel, y_rel, yaw_rel, yaw_center=None):
-            """
-            !!! Not tested yet !!!!
-
-            Transform the pose in the workspace to the world pose
-
-            :param workspace: dict of the workspace which contains name, matrix, ratio
-            :param x_rel: object base x position relative to workspace
-            :param y_rel: object base y position relative to workspace
-            :param yaw_rel: object base rotation on z relative to workspace
-            :param yaw_center: Avoid over rotation
-            """
-
-            position_matrix = np.empty(shape=[0, 3])
-            rotation_matrix = np.empty(shape=[0, 4])
-
-            position_list = [self.UpperLeftPose, self.UpperRightPose, self.LowerLeftPose, self.LowerRightPose]
-            for position in position_list:
-                position_matrix = np.append(position_matrix, [[position.x, position.y, position.z]], axis=0)
-                quaternion = quaternion_from_euler(position.roll, position.pitch, position.yaw)
-                rotation_matrix = np.append(rotation_matrix, [[quaternion[0], quaternion[1], quaternion[2], quaternion[3]]],
-                                            axis=0)
-
-            print("position_matrix: ")
-            print(position_matrix)
-            print("rotation_matrix: ")
-            print(rotation_matrix)
-            position = np.dot(position_matrix, np.array([x_rel, y_rel, 1]))
-            print("position: ")
-            print(position)
-            camera_rotation = euler_matrix(0, 0, yaw_rel)
-            print("camera_rotation: ")
-            print(camera_rotation)
-            # Here we correct the object orientation to be similar to base_link if
-            # the object in on the ground. Not neccessarily needed to be honest...
-            convention_rotation = np.array([[0, -1, 0, 0],
-                                            [-1, 0, 0, 0],
-                                            [0, 0, -1, 0],
-                                            [0, 0, 0, 1]])
-
-            object_rotation = concatenate_matrices(
-                rotation_matrix, camera_rotation, convention_rotation)
-            roll, pitch, yaw = euler_from_matrix(object_rotation)
-
-            # Correcting yaw to avoid out of reach targets
-            if yaw_center is not None:
-                if yaw < yaw_center - np.pi / 2:
-                    yaw += np.pi
-                elif yaw > yaw_center + np.pi / 2:
-                    yaw -= np.pi
-
-            q = quaternion_from_euler(roll, pitch, yaw)
-
-            return position, [roll, pitch, yaw]
-            return position, q
+        :param x_rel: relative position, see to_robot()
+        :param y_rel: relative position, see to_robot()
+        :param yaw_rel: object angle in the workspace image (radians), as returned by the ObjectDetector
+        :return: xarm_pose
+        """
+        x, y, z = self.to_robot(x_rel, y_rel)
+        yaw = -math.degrees(self.origin.yaw + yaw_rel)
+        yaw = (yaw + 180.0) % 360.0 - 180.0
+        return xarm_pose(x=x, y=y, z=z, roll=roll, pitch=pitch, yaw=yaw)

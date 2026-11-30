@@ -1,10 +1,15 @@
 import msvcrt
+import os
+import sys
 import time
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # allow running this file directly
+import config
 
 from xarm.wrapper import XArmAPI
 
 
-ROBOT_IP = "192.168.1.193"
+ROBOT_IP = config.ROBOT_IP  # IP-adres aanpassen in workspace/config.py
 POLL_INTERVAL_SECONDS = 0.5
 
 

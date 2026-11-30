@@ -1,16 +1,15 @@
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # allow running this file directly
+import config
 import cv2
 # import the opencv library
-import keyboard  # load keyboard package
-from libraries.vision.usbCamera import usbCamera
+from libraries.vision.usbCamera import camera_from_config
 from libraries.vision.enums import ColorHSV
 from libraries.vision.image_functions import *
 from libraries.vision.enums import *
 import time
 
-camera_index = 0
 
 display_hsv_channels = False
 
@@ -59,10 +58,7 @@ def printMenu():
 def main():
     printMenu()
 
-    camera = usbCamera(camera_index, False)
-    camera.set_brightness(1.5)
-    camera.set_contrast(1.0)
-    camera.set_saturation(1.0)
+    camera = camera_from_config(display_stream=False)
 
     time.sleep(2)
 

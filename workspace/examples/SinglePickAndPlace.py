@@ -19,26 +19,19 @@ import time
 import cv2
 from xarm.wrapper import XArmAPI
 
-from libraries.vision.usbCamera import usbCamera
+import config
+from libraries.vision.usbCamera import camera_from_config
 from libraries.vision.markers_detection import draw_markers
 from libraries.vision.ObjectDetector import ObjectDetector
 from libraries.vision.Workspace import Workspace
 from libraries.vision.enums import *
 from libraries.xarm_support.xarm_support import *
 
-camera_index = 0
-CAMERA_BRIGHTNESS = 1.5
-CAMERA_CONTRAST = 1.0
-CAMERA_SATURATION = 1.0
-robot_ip = '192.168.1.193'  # Replace with your robot's IP address
 OBJECT_TYPE = ObjectType.ANY
 OBJECT_COLOR = ColorHSV.BLUE
 
-WORKSPACE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'workspace.json')
-
 APPROACH_HEIGHT = 10.0   # mm above the object
 GRASP_Z_OFFSET = 0.0     # mm added to the workspace height when grasping, tune for object height
-GRIPPER_TIME = 1.0       # seconds to wait for the gripper to open/close
 GRIPPER_ROLL = 180       # gripper pointing down
 GRIPPER_PITCH = 0
 GRIPPER_YAW_OFFSET = 0.0 #90.0  # deg, correction between object angle and gripper orientation
@@ -47,36 +40,14 @@ GRIPPER_YAW_OFFSET = 0.0 #90.0  # deg, correction between object angle and gripp
 place_x, place_y, place_z = 250.0, -200.0, 150.0
 
 
-def workspace_to_robot(workspace, x_rel, y_rel):
-    """Bilinear interpolation between the four workspace corner poses (x_rel: top->bottom, y_rel: left->right)."""
-    ul, ur = workspace.UpperLeftPose, workspace.UpperRightPose
-    ll, lr = workspace.LowerLeftPose, workspace.LowerRightPose
-
-    def interp(attr):
-        top = getattr(ul, attr) + (getattr(ur, attr) - getattr(ul, attr)) * y_rel
-        bottom = getattr(ll, attr) + (getattr(lr, attr) - getattr(ll, attr)) * y_rel
-        return top + (bottom - top) * x_rel
-
-    return interp('x'), interp('y'), interp('z')
-
-
-def open_gripper(robot):
-    robot.close_lite6_gripper()
-    time.sleep(GRIPPER_TIME)
-
-
-def close_gripper(robot):
-    robot.open_lite6_gripper()
-    time.sleep(GRIPPER_TIME)
-
-
 def main():
     workspace = Workspace()
-    with open(WORKSPACE_FILE) as inputfile:
-        if not workspace.from_json(inputfile.read()):
-            raise SystemExit("Invalid workspace file: " + WORKSPACE_FILE)
+    try:
+        workspace.load(config.WORKSPACE_FILE)
+    except (OSError, ValueError) as e:
+        raise SystemExit(f"{e}\nRun tools/calibrate_workspace.py first.")
 
-    robot = XArmAPI(robot_ip)
+    robot = XArmAPI(config.ROBOT_IP)
     robot.connect()
     robot.clean_error()
     robot.motion_enable(True)
@@ -88,10 +59,7 @@ def main():
         print("To home pose")
         moveToJointAngles(robot, home_joint_angles)
 
-        camera = usbCamera(camera_index)
-        camera.set_brightness(CAMERA_BRIGHTNESS)
-        camera.set_contrast(CAMERA_CONTRAST)
-        camera.set_saturation(CAMERA_SATURATION)
+        camera = camera_from_config()
 
         # 1. Take photo
         print("To observation pose")
@@ -123,29 +91,29 @@ def main():
         cv2.waitKey(1)
 
         # 4. Absolute position relative to the robot
-        obj_x, obj_y, obj_z = workspace_to_robot(workspace, result_pose.x, result_pose.y)
+        obj_x, obj_y, obj_z = workspace.to_robot(result_pose.x, result_pose.y)
         obj_z += GRASP_Z_OFFSET
         print(f"Object absolute position: x={obj_x:.1f}, y={obj_y:.1f}, z={obj_z:.1f}")
 
         # 5. Pick
         # object angle (rad, in workspace frame) + workspace rotation (rad) -> gripper yaw (deg)
-        yaw = -math.degrees(workspace.orgin.yaw + result_pose.yaw) + GRIPPER_YAW_OFFSET
+        yaw = -math.degrees(workspace.origin.yaw + result_pose.yaw) + GRIPPER_YAW_OFFSET
         yaw = (yaw + 180.0) % 360.0 - 180.0
         print(f"Gripper yaw: {yaw:.1f} deg")
         above = xarm_pose(obj_x, obj_y, obj_z + APPROACH_HEIGHT, GRIPPER_ROLL, GRIPPER_PITCH, yaw)
         grasp = xarm_pose(obj_x, obj_y, obj_z, GRIPPER_ROLL, GRIPPER_PITCH, yaw)
         above.moveTo(robot)
-        open_gripper(robot)
+        gripper_open(robot)
         grasp.moveTo(robot)
-        close_gripper(robot)
+        gripper_close(robot)
         above.moveTo(robot)
 
         # 6. Place
         place_above = xarm_pose(place_x, place_y, place_z, GRIPPER_ROLL, GRIPPER_PITCH, 0)
         place_above.moveTo(robot)
-        open_gripper(robot)
+        gripper_open(robot)
         time.sleep(0.5)
-        robot.stop_lite6_gripper()
+        gripper_stop(robot)
 
         print("Back to home pose")
         moveToJointAngles(robot, home_joint_angles)

@@ -1,6 +1,6 @@
 # Installatie van de software
 
-In deze sectie lees je hoe je Visual Studio Code (VS Code) en PlatformIO installeert voor het ontwikkelen van microcontrollerprojecten.
+In deze sectie lees je hoe je Visual Studio Code (VS Code), de Python-extensie en de workshopbestanden installeert, en hoe je de Python-omgeving voor de workshop klaarzet. Gebruik Python 3.12.
 
 ## Installeren van Visual Studio Code
 
@@ -58,7 +58,7 @@ git clone https://github.com/<jouw_account_naam>/UfactoryLite6VisionWorkshop.git
 :::::
 
 :::{warning}
-Plaats de bestanden niet in een `OneDrive`-map. Dit kan compileerproblemen veroorzaken.
+Plaats de bestanden niet in een `OneDrive`-map. Dit kan problemen geven met de virtuele omgeving en met bestanden die tijdens het werken worden aangepast (zoals `workspace.json`).
 :::
 
 ## Python Environment
@@ -100,6 +100,12 @@ Je kunt nu de externe libraries installeren met het volgende commando
 ```bash
 pip install -r .\requirements.txt
 ```
+
+Stel tot slot in het bestand `workspace/config.py` het IP-adres van jouw robot in (`ROBOT_IP`, zie [setup instructies](setup.md)).
+
+:::{note}
+De fruitherkenning-voorbeelden (`SimpleFruits*.py`) hebben extra, grote pakketten nodig. Die installeer je alleen als je ze wilt gebruiken: `pip install -r .\requirements-ml.txt`
+:::
 
 Hierna is de programmeeromgeving gereed voor gebruik. 😃Happy coding !!!
 

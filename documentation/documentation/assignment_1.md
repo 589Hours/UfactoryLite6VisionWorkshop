@@ -21,11 +21,15 @@ Zorg ervoor dat je de robot kunt besturen via de webinterface voordat je verder 
 Open in Visual Studio Code het voorbeeldprogramma `PositionDemo.py` (map `workspace/examples`, zie ook [examples_README.md](examples_README.md)) en voer het uit om te controleren of de robot correct reageert op de commando's vanuit het Python programma.
 
 :::{note}
-Het programma zal naar alle waarschijnlijkheid niet goed functioneren omdat het IP-adres van de robot nog niet correct is ingesteld in het programma. Pas het IP-adres aan naar het IP-adres van jouw robot. Zoek in het programma de volgende regel en vervang het IP-adres door het IP-adres van jouw robot:
+Het programma zal naar alle waarschijnlijkheid niet goed functioneren omdat het IP-adres van de robot nog niet correct is ingesteld. Open het bestand `workspace/config.py`, zoek de volgende regel en vervang het IP-adres door het IP-adres van jouw robot:
 ```python
-robot_ip = "192.168.1.193"
+ROBOT_IP = '192.168.1.193'
 ```
-Je zult deze handeling voor elk Python programma dat je gebruikt om de robot te besturen moeten uitvoeren.
+Alle voorbeeldprogramma's en tools lezen het IP-adres uit dit bestand, dus je hoeft dit maar één keer te doen. Gebruik in je eigen programma's ook `config.ROBOT_IP`:
+```python
+import config
+robot_ip = config.ROBOT_IP
+```
 :::
 
 Bestudeer het voorbeeldprogramma en let op hoe de commando's naar de robot worden gestuurd. Probeer vervolgens zelf enkele commando's aan te passen en uit te voeren om vertrouwd te raken met het besturen van de robot via Python.
@@ -43,7 +47,7 @@ robot.set_state(0)
 ```
 
 De functies zijn gedocumenteerd in de API documentatie van de XArm robot. Zie [XArm API documentatie](./xarm_api.md).
-
+
 Om de robot naar een bepaalde positie te bewegen, kun je de functie `robot.set_position(x, y, z, roll, pitch, yaw)` gebruiken. Hierbij zijn `x`, `y` en `z` de coördinaten van de positie en `roll`, `pitch` en `yaw` de oriëntatie van het gereedschap. Bijvoorbeeld:
 ```python
 robot.set_position(200, 0, 100, 0, 0, 0)
@@ -70,11 +74,19 @@ Laat de robot 1-malig tussen de pick-positie en de drop-positie bewegen, en zorg
 ## Opdracht 1.4: Oppakken van voorwerpen
 Breid het programma uit zodat de robot het voorwerp kan oppakken. Dit kan bijvoorbeeld door de robot eerst naar de pick-positie te bewegen, vervolgens de gripper te sluiten om het voorwerp vast te grijpen, en daarna naar de drop-positie te bewegen om het voorwerp neer te leggen. Zorg ervoor dat de robot aan het eind weer in de home-positie staat.
 
-Je kunt de gripper openen en sluiten met de functies `robot.set_vacuum_gripper(True)` (oppakken) en `robot.set_vacuum_gripper(False)` (loslaten). Bijvoorbeeld:
+De robot gebruikt de Lite 6 klemgripper. Je kunt de gripper sluiten (oppakken) en openen (loslaten) met de functies `gripper_close(robot)` en `gripper_open(robot)` uit de bibliotheek `xarm_support` (zie [xarm_support_README.md](xarm_support_README.md)). Bijvoorbeeld:
 ```python
-robot.set_vacuum_gripper(True)
-robot.set_vacuum_gripper(False)
+from libraries.xarm_support.xarm_support import gripper_open, gripper_close, gripper_stop
+
+gripper_open(robot)    # gripper open voordat je naar beneden beweegt
+gripper_close(robot)   # object vastpakken
+gripper_open(robot)    # object loslaten
+gripper_stop(robot)    # motor van de gripper uitzetten aan het einde
 ```
+
+:::{tip}
+Beweeg eerst naar een positie boven het voorwerp, open de gripper, beweeg dan omlaag en sluit de gripper. Zo stoot de gripper het voorwerp niet weg.
+:::
 
 ## Opdracht 1.5: Herhalen van het oppakken
 Breid het programma verder uit zodat de robot meerdere voorwerpen kan oppakken en verplaatsen. Zorg ervoor dat de robot telkens terugkeert naar de home-positie na het neerleggen van een voorwerp. Je kunt hiervoor bijvoorbeeld een lijst van pick- en drop-posities bijhouden en een lus gebruiken om de robot door deze posities te laten bewegen.
@@ -85,10 +97,10 @@ pick_positions = [(x1, y1, z1, roll1, pitch1, yaw1), (x2, y2, z2, roll2, pitch2,
 drop_positions = [(j1_1, j2_1, j3_1, j4_1, j5_1, j6_1), (j1_2, j2_2, j3_2, j4_2, j5_2, j6_2)]
 
 for pick, drop in zip(pick_positions, drop_positions):
-    robot.set_position(*pick)
-    robot.set_vacuum_gripper(True)
-    robot.set_servo_angle(angle=drop)
-    robot.set_vacuum_gripper(False)
+    robot.set_position(*pick, wait=True)
+    gripper_close(robot)
+    robot.set_servo_angle(angle=drop, wait=True)
+    gripper_open(robot)
     robot.set_servo_angle(angle=<home_parameters>)
 ```
 

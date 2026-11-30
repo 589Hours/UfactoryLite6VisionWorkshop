@@ -1,14 +1,15 @@
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # allow running this file directly
 import cv2
 # import the opencv library
 import keyboard  # load keyboard package
-from libraries.vision.usbCamera import usbCamera
 from libraries.vision.enums import ColorHSV
 from libraries.vision.image_functions import *
 from libraries.vision.enums import *
 import time
 import easygui
 
-camera_index = 0
 
 display_hsv_channels = False
 

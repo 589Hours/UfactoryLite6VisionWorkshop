@@ -1,18 +1,17 @@
 import cv2
 # import the opencv library
-import keyboard  # load keyboard package
 import time
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # allow running this file directly
+import config
 from xarm.wrapper import XArmAPI
-from libraries.vision.usbCamera import usbCamera
+from libraries.vision.usbCamera import camera_from_config
 from libraries.vision.markers_detection import *
 from libraries.vision.enums import *
 from libraries.xarm_support.xarm_support import *
 
-camera_index = 0
-robot_ip = '192.168.1.193'  # Replace with your robot's IP address
+robot_ip = config.ROBOT_IP  # IP-adres aanpassen in workspace/config.py
 
 def printMenu():
     print("Commands: ")
@@ -32,7 +31,7 @@ def main():
     print("To home pose")
     moveToJointAngles(robot, home_joint_angles)
 
-    camera = usbCamera(camera_index)
+    camera = camera_from_config()
 
     while True:
         printMenu()

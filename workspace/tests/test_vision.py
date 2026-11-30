@@ -1,0 +1,156 @@
+"""
+Offline tests for the vision library: no robot and no camera needed.
+
+Run from the workspace folder:
+    python -m unittest discover -s tests -v
+"""
+import math
+import os
+import sys
+import unittest
+
+WORKSPACE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, WORKSPACE_DIR)
+
+import cv2
+import numpy as np
+
+from libraries.vision import debug
+debug.SHOW_DETECTOR_WINDOWS = False  # no windows during tests
+debug.SHOW_MARKER_DEBUG = False
+
+from libraries.vision.enums import ColorHSV, ObjectType
+from libraries.vision.image_functions import get_contour_angle, threshold_hsv
+from libraries.vision.markers_detection import extract_img_markers, draw_markers
+from libraries.vision.ObjectDetector import ObjectDetector
+from libraries.vision.Workspace import Workspace
+from libraries.xarm_support.xarm_support import xarm_pose
+
+IMAGES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'images')
+TEST_IMAGES = ['workspace_red_square_1.png', 'workspace_red_square_2.png']
+
+
+def load_image(name):
+    img = cv2.imread(os.path.join(IMAGES_DIR, name))
+    assert img is not None, name
+    return img
+
+
+def contour_of_rectangle(width, height, rotation):
+    img = np.zeros((400, 400), np.uint8)
+    box = cv2.boxPoints(((200, 200), (width, height), rotation)).astype(np.int32)
+    cv2.fillPoly(img, [box], 255)
+    return cv2.findContours(img, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)[-2][0]
+
+
+def angle_difference(a, b, period):
+    return abs((a - b + period / 2) % period - period / 2)
+
+
+class TestMarkers(unittest.TestCase):
+    def test_markers_found(self):
+        for name in TEST_IMAGES:
+            with self.subTest(image=name):
+                found, im_work = extract_img_markers(load_image(name), workspace_ratio=1.0)
+                self.assertTrue(found)
+                self.assertEqual(im_work.shape[:2], (400, 400))
+                found, _ = draw_markers(load_image(name), workspace_ratio=1.0)
+                self.assertTrue(found)
+
+    def test_no_markers_in_empty_image(self):
+        found, _ = extract_img_markers(np.full((480, 640, 3), 255, np.uint8))
+        self.assertFalse(found)
+
+
+class TestObjectDetector(unittest.TestCase):
+    def detect(self, name, obj_type, color):
+        detector = ObjectDetector(obj_type=obj_type, obj_color=color, workspace_ratio=1.0, ret_image_bool=True)
+        return detector.extract_object_with_hsv(load_image(name))
+
+    def test_red_object_any(self):
+        for name in TEST_IMAGES:
+            with self.subTest(image=name):
+                status, pose, obj_type, obj_color, _ = self.detect(name, ObjectType.ANY, ColorHSV.RED)
+                self.assertTrue(status)
+                self.assertEqual(obj_color, "RED")
+                self.assertEqual(obj_type, ObjectType.SQUARE)
+                self.assertTrue(0.0 <= pose.x <= 1.0 and 0.0 <= pose.y <= 1.0)
+
+    def test_red_object_square(self):
+        # Regression test: ObjectType.SQUARE used to never find anything
+        for name in TEST_IMAGES:
+            with self.subTest(image=name):
+                status, _, obj_type, _, _ = self.detect(name, ObjectType.SQUARE, ColorHSV.RED)
+                self.assertTrue(status)
+                self.assertEqual(obj_type, ObjectType.SQUARE)
+
+    def test_square_is_not_a_circle(self):
+        for name in TEST_IMAGES:
+            with self.subTest(image=name):
+                status, _, _, _, _ = self.detect(name, ObjectType.CIRCLE, ColorHSV.RED)
+                self.assertFalse(status)
+
+
+class TestContourAngle(unittest.TestCase):
+    def test_square_angle(self):
+        for rotation in range(0, 180, 5):
+            angle = math.degrees(get_contour_angle(contour_of_rectangle(80, 80, rotation)))
+            self.assertLessEqual(angle_difference(angle, rotation, 90), 2.0, rotation)
+            self.assertTrue(-45.5 <= angle <= 45.5)
+
+    def test_rectangle_short_side(self):
+        # The angle is the direction of the short side (where the gripper should close)
+        for rotation in range(0, 180, 5):
+            angle = math.degrees(get_contour_angle(contour_of_rectangle(120, 60, rotation)))
+            self.assertLessEqual(angle_difference(angle, rotation + 90, 180), 2.0, rotation)
+            self.assertTrue(-90.5 <= angle <= 90.5)
+
+
+class TestThreshold(unittest.TestCase):
+    def test_red_wraps_around_hue(self):
+        img = np.zeros((10, 20, 3), np.uint8)
+        img[:, :10] = (0, 0, 255)    # pure red, hue 0
+        img[:, 10:] = (255, 0, 0)    # pure blue, hue 120
+        mask = threshold_hsv(img, *ColorHSV.RED)
+        self.assertTrue(np.all(mask[:, :10] == 255))
+        self.assertTrue(np.all(mask[:, 10:] == 0))
+
+
+class TestWorkspace(unittest.TestCase):
+    def make_workspace(self):
+        workspace = Workspace()
+        workspace.set(xarm_pose(173.6, -116.2, 90.2), xarm_pose(172.2, 128.6, 88.9),
+                      xarm_pose(414.0, 116.1, 89.7), xarm_pose(414.3, -110.9, 91.1))
+        return workspace
+
+    def test_corners(self):
+        workspace = self.make_workspace()
+        for (x_rel, y_rel), corner in [((0, 0), workspace.UpperLeftPose), ((0, 1), workspace.UpperRightPose),
+                                       ((1, 1), workspace.LowerRightPose), ((1, 0), workspace.LowerLeftPose)]:
+            x, y, z = workspace.to_robot(x_rel, y_rel)
+            self.assertAlmostEqual(x, corner.x)
+            self.assertAlmostEqual(y, corner.y)
+            self.assertAlmostEqual(z, corner.z)
+
+    def test_json_round_trip(self):
+        workspace = self.make_workspace()
+        copy = Workspace()
+        self.assertTrue(copy.from_json(workspace.to_json()))
+        self.assertAlmostEqual(copy.to_robot(0.5, 0.5)[0], workspace.to_robot(0.5, 0.5)[0])
+        self.assertTrue(copy.is_valid())
+        self.assertAlmostEqual(copy.orgin.yaw, copy.origin.yaw)
+
+    def test_degenerate_calibration_is_invalid(self):
+        workspace = Workspace()
+        same = (226.3, 1.4, 467.7)
+        workspace.set(xarm_pose(*same), xarm_pose(*same), xarm_pose(*same), xarm_pose(*same))
+        self.assertFalse(workspace.is_valid())
+
+    def test_get_pose_points_down(self):
+        pose = self.make_workspace().get_pose(0.5, 0.5, 0.0)
+        self.assertEqual((pose.roll, pose.pitch), (180, 0))
+        self.assertTrue(-180.0 <= pose.yaw < 180.0)
+
+
+if __name__ == '__main__':
+    unittest.main()

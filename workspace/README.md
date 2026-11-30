@@ -11,8 +11,12 @@ Deze map bevat de Python-code voor de UFactory Lite 6 Vision Workshop: robot- en
 | `libraries\` | Map voor gedeelde workshopcode. |
 | `Images\` | Afbeeldingen voor gebruik bij de voorbeelden. |
 | `yolov5\` | YOLOv5-code voor lokale objectherkenning. |
-| `workspace.json` | Kalibratieposes van de vier hoeken van het werkvlak. |
-| `requirements.txt` | Python-afhankelijkheden voor de workspace. |
+| `config.py` | Centrale instellingen: IP-adres van de robot, camera-index, lenscorrectie en debugvensters. |
+| `workspace.json` | Kalibratieposes van de vier hoeken van het werkvlak (gemaakt met `tools\calibrate_workspace.py`). |
+| `camera_intrinsics.json` | Cameraparameters voor de optionele lenscorrectie. |
+| `tests\` | Tests van de vision-bibliotheek die zonder robot en camera draaien. |
+| `requirements.txt` | Python-afhankelijkheden voor de workshop. |
+| `requirements-ml.txt` | Extra afhankelijkheden voor de (nog ongeteste) fruitherkenning met Roboflow en YOLOv5. |
 
 De voorbeelden en tools hebben aanvullende uitleg in [`examples\README.md`](examples/README.md) en [`tools\README.md`](tools/README.md).
 
@@ -37,6 +41,14 @@ python examples\UFactoryLite6Demo.py
 python tools\captureImage.py
 ```
 
-Controleer bij robotvoorbeelden vooraf de ingestelde `robot_ip` en bij cameravoorbeelden de `camera_index`. Sommige voorbeelden bewegen de robot zelfstandig. Houd het werkgebied vrij en zorg dat de noodstop bereikbaar is.
+Stel vooraf in `config.py` het IP-adres van jouw robot (`ROBOT_IP`) en zo nodig de camera (`CAMERA_INDEX`) in. Sommige voorbeelden bewegen de robot zelfstandig. Houd het werkgebied vrij en zorg dat de noodstop bereikbaar is.
 
 Voor aansluiting en netwerkconfiguratie van de robot, zie de instructies voor het [klaarzetten van de robot](../documentation/documentation/setup.md).
+
+## Tests
+
+De vision-bibliotheek heeft tests die op opgeslagen foto's draaien, zonder robot of camera:
+
+```powershell
+python -m unittest discover -s tests -v
+```

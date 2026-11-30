@@ -1,3 +1,13 @@
+import time
+
+try:
+    import config as _config
+    GRIPPER_INVERTED = getattr(_config, 'GRIPPER_INVERTED', True)
+    GRIPPER_TIME = getattr(_config, 'GRIPPER_TIME', 1.0)
+except ImportError:
+    GRIPPER_INVERTED = True
+    GRIPPER_TIME = 1.0
+
 
 class xarm_pose:
 
@@ -74,3 +84,30 @@ def moveToJointAngles(robot, joint_angles):
         robot.motion_enable(True)
         robot.set_mode(0)
         robot.set_state(0)
+
+
+# -- Lite 6 gripper (klemgripper)
+
+def gripper_open(robot, wait=True):
+    """Open the Lite 6 gripper (release the object)."""
+    if GRIPPER_INVERTED:
+        robot.close_lite6_gripper()
+    else:
+        robot.open_lite6_gripper()
+    if wait:
+        time.sleep(GRIPPER_TIME)
+
+
+def gripper_close(robot, wait=True):
+    """Close the Lite 6 gripper (grab the object)."""
+    if GRIPPER_INVERTED:
+        robot.open_lite6_gripper()
+    else:
+        robot.close_lite6_gripper()
+    if wait:
+        time.sleep(GRIPPER_TIME)
+
+
+def gripper_stop(robot):
+    """Switch off the gripper motor (the gripper keeps its position)."""
+    robot.stop_lite6_gripper()

@@ -27,8 +27,18 @@ class CalibrationObject:
         return cls(mtx, dist)
 
     @classmethod
+    def set_from_json_file(cls, json_path):
+        """Load mtx and dist from a JSON file such as workspace/camera_intrinsics.json"""
+        import json
+        with open(json_path) as json_file:
+            data = json.load(json_file)
+        obj = cls.set_from_yaml(data)
+        obj.image_size = (data.get("width_img"), data.get("height_img"))
+        return obj
+
+    @classmethod
     def set_empty(cls):
-        mtx = np.zeros((3, 3), dtype=np.float)
+        mtx = np.zeros((3, 3), dtype=float)
         dist = []
         return cls(mtx, dist)
 

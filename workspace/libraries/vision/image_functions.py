@@ -92,27 +92,35 @@ def get_contour_angle(contour):
     Return orientation of a contour according to the smallest side
     in order to be well oriented for gripper
 
+    The result does not depend on the OpenCV version (the angle convention of
+    cv2.minAreaRect changed in OpenCV 4.5.1): it is computed from the corner points.
+    - (almost) square contour: angle of a side, in [-45, 45) degrees
+    - elongated contour: direction of the short side, in (-90, 90] degrees
+
     :param contour: contour
     :type contour: OpenCV Contour
     :return: Angle in radians
     :rtype: float
     """
     rotrect = cv2.minAreaRect(contour)
-    angle = rotrect[-1]
-    size1, size2 = rotrect[1][0], rotrect[1][1]
-    ratio_size = float(size1) / float(size2)
-    if 1.25 > ratio_size > 0.75:
-        if angle < -45:
-            angle = 90 + angle
+    box = cv2.boxPoints(rotrect)
+    edge_a = box[1] - box[0]
+    edge_b = box[2] - box[1]
+    len_a = math.hypot(edge_a[0], edge_a[1])
+    len_b = math.hypot(edge_b[0], edge_b[1])
+    if len_a == 0 or len_b == 0:
+        return 0.0
+    short_edge = edge_a if len_a < len_b else edge_b
+    ratio_size = min(len_a, len_b) / max(len_a, len_b)
+
+    # Direction of the short side in image coordinates (y down), as minAreaRect reports it
+    angle = math.degrees(math.atan2(short_edge[1], short_edge[0]))
+    if ratio_size > 0.8:
+        # Square: every 90 degrees is the same orientation
+        angle = (angle + 45.0) % 90.0 - 45.0
     else:
-        if size1 < size2:
-            angle = angle + 180
-        else:
-            angle = angle + 90
-
-        if angle > 90:
-            angle = angle - 180
-
+        # Rectangle: every 180 degrees is the same orientation
+        angle = -((-angle + 90.0) % 180.0 - 90.0)
     return math.radians(angle)
 
 
@@ -285,7 +293,7 @@ def compress_image(img, quality=90):
     if not result:
         return False, None
 
-    return True, np.array(encimg).tostring()
+    return True, np.array(encimg).tobytes()
 
 
 def uncompress_image(compressed_image):
@@ -297,7 +305,7 @@ def uncompress_image(compressed_image):
     :return: OpenCV image
     :rtype: numpy.array
     """
-    np_arr = np.fromstring(compressed_image, np.uint8)
+    np_arr = np.frombuffer(compressed_image, np.uint8)
     return cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
 
 
@@ -424,7 +432,7 @@ def debug_threshold_color(img, color_hsv):
     :return: Masked image
     :rtype: numpy.array
     """
-    param_thresh = color_hsv.value
+    param_thresh = color_hsv.value if hasattr(color_hsv, "value") else color_hsv
     thresh_img = threshold_hsv(img, *param_thresh)
     im_morph = morphological_transformations(thresh_img, MorphoType.OPEN, kernel_shape=(7, 7))
     return cv2.bitwise_and(img, img, mask=im_morph)

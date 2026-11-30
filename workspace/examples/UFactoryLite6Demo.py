@@ -3,9 +3,10 @@ import time
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # allow running this file directly
+import config
 from libraries.xarm_support import xarm_support
 
-robot_ip = '192.168.1.193'  # Replace with your robot's IP address
+robot_ip = config.ROBOT_IP  # IP-adres aanpassen in workspace/config.py
 
 
 #define poses
@@ -16,7 +17,7 @@ poses = [home_pose, left_pose, right_pose, home_pose]
 
 
 def main():
-    arm = XArmAPI(robot_ip)  # Replace with your robot's IP address
+    arm = XArmAPI(robot_ip)
     arm.connect()
 
     arm.clean_error()
@@ -40,11 +41,12 @@ def main():
     arm.get_state()
     print(arm.get_state())
 
-    result = arm.set_vacuum_gripper(True)   # Pick
-    print(f"Vacuum gripper set result: {result}")
-    time.sleep(2)
-    result = arm.set_vacuum_gripper(False)  # Release
-    print(f"Vacuum gripper set result: {result}")
+    print("Close gripper (pick)")
+    xarm_support.gripper_close(arm)
+    time.sleep(1)
+    print("Open gripper (release)")
+    xarm_support.gripper_open(arm)
+    xarm_support.gripper_stop(arm)
 
     arm.disconnect()
 

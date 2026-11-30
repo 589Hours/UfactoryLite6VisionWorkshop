@@ -41,7 +41,6 @@ Hieronder is een voorbeeld voor de kleur rood weergegeven.
 
 Noteer deze waarden zorgvuldig, aangezien ze later gebruikt worden voor het herkennen van de objecten.
 
-#### Voorbeeld-
 :::{tip}
 Verschuif de objecten over de gehele workspace om te controleren of de kleurwaarden consistent worden herkend.
 :::
@@ -55,7 +54,7 @@ Zoek het volgende codefragment in `ObjectDetectorTest.py` en pas het aan om het 
 
 ```python
 detector = ObjectDetector(
-    obj_type=OBJECT_TYPE,  obj_color=                obj_type=OBJECT_TYPE, obj_color=OBJECT_COLOR,
+    obj_type=OBJECT_TYPE, obj_color=OBJECT_COLOR,
     workspace_ratio=1.0,
     ret_image_bool=True,
     )
@@ -79,7 +78,7 @@ class ColorHSV:
     """
     MIN HSV, MAX HSV, Invert Hue (bool)
     """
-    BLUE = [90, 50, 85], [125, 255, 255], False
+    BLUE = [90, 100, 85], [125, 255, 255], False
     RED = [15, 80, 75], [170, 255, 255], True
     GREEN = [40, 60, 75], [85, 255, 255], False
     ANY = [0, 50, 100], [179, 255, 255], False
@@ -111,7 +110,7 @@ Zorg dat je de markers nauwkeurig "aanwijst" met de kalibratietool. De kalibrati
 
 ![image](../images/calibration_point.jpg)
 
-Na het succesvol kalibreren van de workspace wordt een JSON-bestand (`workspace.json`) aangemaakt met de kalibratiegegevens van de workspace. Een voorbeeld van de inhoud van dit bestand is hieronder weergegeven.
+Na het succesvol kalibreren van de workspace wordt het JSON-bestand `workspace/workspace.json` aangemaakt met de kalibratiegegevens van de workspace. Een voorbeeld van de inhoud van dit bestand is hieronder weergegeven.
 
 ```json
 {"UpperLeftPose": {"x": 173.642838, "y": -116.241768, "z": 90.18734}, "UpperRightPose": {"x": 172.243362, "y": 128.624191, "z": 88.854294}, "LowerRightPose": {"x": 413.970306, "y": 116.073051, "z": 89.728302}, "LowerLeftPose": {"x": 414.263641, "y": -110.855942, "z": 91.140907}}
@@ -122,16 +121,16 @@ Als de workspace verschoven is, moet je de kalibratie opnieuw uitvoeren om ervoo
 :::
 
 ## Testen van enkelvoudige Pick and Place
-Met het script `PickAndPlace.py` (map `workspace/examples`, zie ook [examples_README.md](examples_README.md)) test je de enkelvoudige pick-and-place-functionaliteit van de robot. Het script gebruikt de camera en de objectdetector om een object te herkennen, rekent de positie om naar robotcoördinaten met behulp van de eerder gekalibreerde workspace (`workspace.json`), en stuurt vervolgens de robot aan om het object op te pakken en naar de opgegeven locatie te verplaatsen. Zorg ervoor dat de objecten correct zijn gepositioneerd binnen de gekalibreerde workspace voordat je het script uitvoert.
+Met het script `SinglePickAndPlace.py` (map `workspace/examples`, zie ook [examples_README.md](examples_README.md)) test je de enkelvoudige pick-and-place-functionaliteit van de robot. Het script gebruikt de camera en de objectdetector om een object te herkennen, rekent de positie om naar robotcoördinaten met behulp van de eerder gekalibreerde workspace (`workspace.json`), en stuurt vervolgens de robot aan om het object op te pakken en naar de opgegeven locatie te verplaatsen. Zorg ervoor dat de objecten correct zijn gepositioneerd binnen de gekalibreerde workspace voordat je het script uitvoert.
 
-Zoek het volgende codefragment in `PickAndPlace.py` en pas het aan om het gewenste object en kleur te testen.
+Pas bovenin `SinglePickAndPlace.py` de waarden `OBJECT_TYPE` en `OBJECT_COLOR` aan om het gewenste object en de gewenste kleur te testen. Ze worden gebruikt in het volgende codefragment:
 
 ```python
 detector = ObjectDetector(
-    obj_type=ObjectType.ANY,  obj_color=ColorHSV.RED,
+    obj_type=OBJECT_TYPE, obj_color=OBJECT_COLOR,
     workspace_ratio=1.0,
     ret_image_bool=True,
-    )
+)
 ```
 
 Bestudeer de werking van het script en probeer te begrijpen hoe de objectdetector en de robot samenwerken om de pick-and-place-taken uit te voeren.
@@ -141,7 +140,7 @@ Maak een programma dat een aantal willekeurige objecten uitsorteert.
 - Kleur: Sorteer de objecten op basis van hun kleur.
 - Vorm: Sorteer de objecten op basis van hun vorm (bijvoorbeeld vierkant of rond, zie de klasse `ObjectType` in `libraries/vision/enums.py`).
 
-Het programma moet de objecten detecteren met behulp van de camera en vervolgens de robot aansturen om de objecten naar de juiste locaties te verplaatsen. Je kunt hiervoor het script `PickAndPlace.py` als basis gebruiken en aanpassen aan de specifieke eisen van de opdracht.
+Het programma moet de objecten detecteren met behulp van de camera en vervolgens de robot aansturen om de objecten naar de juiste locaties te verplaatsen. Je kunt hiervoor het script `SinglePickAndPlace.py` als basis gebruiken; `MultiplePickAndPlace.py` laat zien hoe je meerdere objecten in bakjes sorteert en aanpassen aan de specifieke eisen van de opdracht.
 
 Hieronder enkele voorbeeldafbeeldingen van een pick-and-place-opstelling:
 

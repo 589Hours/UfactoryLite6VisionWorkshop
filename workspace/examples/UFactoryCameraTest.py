@@ -2,27 +2,23 @@ import time
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # allow running this file directly
+import config
 
 from xarm.wrapper import XArmAPI
 import cv2
 # import the opencv library
-import keyboard  # load keyboard package
 from libraries.vision.markers_detection import *
-from libraries.vision.usbCamera import usbCamera
+from libraries.vision.usbCamera import camera_from_config
 from libraries.xarm_support.xarm_support import *
 from libraries.vision.enums import *
 
-robot_ip = '192.168.1.193'  # Replace with your robot's IP address
+robot_ip = config.ROBOT_IP  # IP-adres aanpassen in workspace/config.py
 
-camera_index = 0
 # The pose from where the image processing happens
 
 def initialize_camera():
     global camera
-    camera = usbCamera(camera_index)
-    camera.set_brightness(1.5)
-    camera.set_contrast(1.0)
-    camera.set_saturation(1.0)
+    camera = camera_from_config()
 
 def takePhoto():
 

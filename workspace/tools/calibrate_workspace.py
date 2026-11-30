@@ -2,31 +2,27 @@ import os
 import sys
 import threading
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # allow running this file directly
+import config
 
 # import the opencv libraryn
-import keyboard  # load keyboard package
 from xarm.wrapper import XArmAPI
 
 
 from libraries.vision.markers_detection import *
-from libraries.vision.usbCamera import usbCamera
+from libraries.vision.usbCamera import camera_from_config
 from libraries.xarm_support.xarm_support import *
 import cv2
 import time
 from libraries.vision.Workspace import Workspace
 from libraries.vision.enums import *
 
-robot_ip = '192.168.1.193'  # Replace with your robot's IP address
+robot_ip = config.ROBOT_IP  # IP-adres aanpassen in workspace/config.py
 warning_sequence = 0
 
-camera_index = 0
 
 def initialize_camera():
     global camera
-    camera = usbCamera(camera_index )
-    camera.set_brightness(1.5)
-    camera.set_contrast(1.0)
-    camera.set_saturation(1.0)
+    camera = camera_from_config()
 
 
 def takePhoto():
@@ -169,15 +165,17 @@ def main():
         print("Marker 4:", position4)
 
         workspace.set(pose1, pose2, pose3, pose4)
+        if not workspace.is_valid():
+            print("The four recorded positions are (almost) identical. "
+                  "Did you move the calibration tool to each marker? Calibration not saved.")
+            continue
         wsp = workspace.to_json()
         try:
-            with open('workspace.json', 'w') as outfile:
-                outfile.write(wsp)
+            workspace.save(config.WORKSPACE_FILE)
+            print(f"Workspace saved to {config.WORKSPACE_FILE}")
         except Exception as e:
             print(f"Failed to write workspace to file: {e}")
-        # with open('../workspace.json', 'w') as outfile:
-        #     outfile.write(wsp)
-        
+
         print(wsp)
 
 if __name__ == "__main__":

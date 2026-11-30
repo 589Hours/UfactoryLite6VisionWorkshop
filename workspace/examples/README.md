@@ -6,7 +6,7 @@ Voorbeeldprogramma's voor de UFactory Lite 6 vision workshop. Start de scripts v
 python examples\<scriptnaam>.py
 ```
 
-Voor de robotvoorbeelden staat het IP-adres in het script (`robot_ip`, standaard `192.168.1.193`) en de camera in `camera_index`. Pas deze aan naar jouw opstelling.
+Het IP-adres van de robot (`ROBOT_IP`, standaard `192.168.1.193`) en de camera (`CAMERA_INDEX`) stel je één keer in, in `workspace\config.py`. Alle voorbeelden en tools lezen deze waarden.
 
 > **Let op:** de robot beweegt zelfstandig naar de home-, observatie- en rustpositie. Zorg dat het werkgebied vrij is en houd de noodstop binnen bereik.
 
@@ -14,7 +14,7 @@ Voor de robotvoorbeelden staat het IP-adres in het script (`robot_ip`, standaard
 
 ### `UFactoryLite6Demo.py`
 
-Eenvoudige demo: de robot beweegt achtereenvolgens naar de home-, linker- en rechterpositie en terug naar home. Daarna wordt de vacuümgripper 2 seconden aangezet (oppakken) en weer uitgezet (loslaten).
+Eenvoudige demo: de robot beweegt achtereenvolgens naar de home-, linker- en rechterpositie en terug naar home. Daarna wordt de gripper gesloten (oppakken) en weer geopend (loslaten).
 
 ### `ServoAngleDemo.py`
 
@@ -45,13 +45,17 @@ De robot gaat naar de observatiepositie, maakt een foto en gaat terug naar home.
 
 ### `ObjectDetectorTest.py`
 
-Zoals `markerTest.py`, maar op de foto wordt een rood object gezocht met `ObjectDetector` (HSV-filter). Positie, type en kleur van het object worden geprint en het resultaat wordt getoond in het venster `Result`. Menu: `p` foto nemen, `q` afsluiten.
+Zoals `markerTest.py`, maar op de foto wordt een object gezocht met `ObjectDetector` (HSV-filter). Het type en de kleur stel je bovenin het script in met `OBJECT_TYPE` en `OBJECT_COLOR`. Positie, type en kleur van het object worden geprint en het resultaat wordt getoond in het venster `Result`. Menu: `p` foto nemen, `q` afsluiten.
 
 ## Pick-and-place
 
-### `PickAndPlace.py`
+### `SinglePickAndPlace.py`
 
-Zoekt een rood object op het werkvlak, rekent de positie om met de kalibratie uit `workspace.json` en pakt het object met de vacuümgripper op. Daarna wordt het object naar een vaste positie in robotcoördinaten verplaatst. Kalibreer eerst het werkvlak en pas zo nodig de objecthoogte en plaatspositie in het script aan. Na afloop druk je op een toets in een beeldvenster om af te sluiten.
+Zoekt een object op het werkvlak (kleur en vorm via `OBJECT_COLOR` en `OBJECT_TYPE` bovenin het script), rekent de positie om met de kalibratie uit `workspace.json` en pakt het object met de gripper op. Daarna wordt het object naar een vaste positie in robotcoördinaten verplaatst. Kalibreer eerst het werkvlak en pas zo nodig de objecthoogte en plaatspositie in het script aan. Na afloop druk je op een toets in een beeldvenster om af te sluiten.
+
+### `MultiplePickAndPlace.py`
+
+Sorteert objecten van het werkvlak in bakjes links van het werkvlak. Welke kleuren en vormen worden gesorteerd staat bovenin het script in `COLORS` en `SHAPES`; standaard rood en blauw, per kleur eerst vierkant en dan de rest (4 bakjes, hart-op-hart 40 mm). Per object maakt de robot een foto, pakt het object met de gripper en legt het in het bijbehorende bakje. Dit herhaalt zich tot er geen object van die kleur en vorm meer ligt (maximaal 10 per combinatie). De bakjespositie staat bovenin het script: `BIN_FIRST_X`, `BIN_Y`, `BIN_Z` en `BIN_PITCH`. Pas deze aan naar jouw opstelling en kalibreer eerst het werkvlak.
 
 ### `SimpleFruits.py`, `SimpleFruitsRoboflow.py`
 
@@ -65,9 +69,9 @@ Fruitherkenning met een lokaal YOLOv5-model (`support\SimpleFruitsv1iyolov5pytor
 
 ## Werkvlak
 
-### `WorkspaceTestReletivePose.py`
+### `WorkspaceTestRelativePose.py`
 
-Leest de kalibratie uit `workspace.json` (gemaakt met `tools\calibrate_workspace.py`) en rekent een positie binnen het werkvlak (x = 0,25, y = 0,25, hoogte 0,2) om naar een robotpositie, die wordt geprint. Het script leest `..\workspace.json`, dus start het vanuit de map `examples`.
+Leest de kalibratie uit `workspace.json` (gemaakt met `tools\calibrate_workspace.py`) en print de robotpositie van de vier hoeken, het midden en het punt x = 0,25, y = 0,25 van het werkvlak. De robot beweegt niet.
 
 ## Transformaties en inverse kinematica
 
@@ -79,5 +83,5 @@ Uitleg-voorbeeld met `pytransform3d` en `ikpy`: transformaties tussen wereld, vo
 
 | Bestand | Beschrijving |
 |---------|--------------|
-| `cam_intrinsics.yaml` | Cameraparameters (intrinsics) |
+| `cam_intrinsics.yaml` | Cameraparameters (intrinsics); dezelfde waarden staan in `workspace\camera_intrinsics.json`, dat wordt gebruikt voor lenscorrectie (`UNDISTORT` in `config.py`) |
 | `support\` | Getraind YOLOv5-model (`.pt` en `.onnx`) voor de fruitherkenning |

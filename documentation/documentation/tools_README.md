@@ -6,7 +6,7 @@ Hulpprogramma's voor de UFactory Lite 6 vision workshop. Start de scripts vanuit
 python tools\<scriptnaam>.py
 ```
 
-Voor de robotscripts staat het IP-adres in het script (standaard `192.168.1.193`). Pas dit aan naar het adres van jouw robot.
+Het IP-adres van de robot (`ROBOT_IP`) en de camera-index (`CAMERA_INDEX`) stel je in in `workspace\config.py`.
 
 ## Robot
 
@@ -25,15 +25,15 @@ Kalibreert het werkvlak aan de hand van vier markers:
 1. De robot gaat naar de home- en observatiepositie en maakt een foto van het werkvlak.
 2. Vervolgens gaat de robot in mode 2, zodat je hem met de hand kunt bewegen.
 3. Beweeg het kalibratiegereedschap naar marker 1 t/m 4 en druk telkens op Enter om de positie vast te leggen. Tijdens het bewegen verschijnt een waarschuwing als roll/pitch te veel afwijken van 180°/0°.
-4. De posities worden opgeslagen in `workspace.json`.
+4. De posities worden opgeslagen in `workspace\workspace.json` (`WORKSPACE_FILE` in `config.py`), ongeacht vanuit welke map je het script start. Liggen de vier posities (bijna) op dezelfde plek, dan wordt de kalibratie niet opgeslagen.
 
-Instellingen bovenin het script: `robot_ip` en `camera_index`.
+Instellingen: `ROBOT_IP` en `CAMERA_INDEX` in `config.py`.
 
 ## Camera
 
 ### `captureImage.py`
 
-Maakt foto's met de USB-camera (`camera_index`, standaard 0). Menu:
+Maakt foto's met de USB-camera (`CAMERA_INDEX` in `config.py`, standaard 0). Menu:
 
 | Toets | Actie |
 |-------|-------|

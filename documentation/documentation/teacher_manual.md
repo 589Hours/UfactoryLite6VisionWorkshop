@@ -45,7 +45,7 @@ De bijbehorende presentaties (introductie, wereld van robotica, Python, kinemati
 - De HSV-waarden in `enums.py` zijn een startpunt; onder andere licht moeten studenten ze opnieuw bepalen met `hsvFilterFromStream.py`.
 - Na elke verschuiving van het werkvlak moet `calibrate_workspace.py` opnieuw. Het resultaat komt altijd in `workspace/workspace.json`. Liggen de vier punten op dezelfde plek (de student heeft steeds op Enter gedrukt zonder de robot te verplaatsen), dan slaat het script niets op.
 - Pakt de robot net naast het object, controleer dan eerst de kalibratie en daarna `GRASP_Z_OFFSET` en `GRIPPER_YAW_OFFSET` in het script. Grijpt hij structureel te hoog of te laag, dan verschilt de punt van de kalibratietool in hoogte van het grijppunt van de gripper; zie "Grijphoogte instellen" in opdracht 2.
-- Voor 2.1 (sorteren) is `uitwerkingen/MultiplePickAndPlace.py` een volledige uitwerking. Je kunt het gebruiken om de opstelling te demonstreren of om studenten die vastlopen verder te helpen.
+- Voor 2.1 (sorteren) is `uitwerkingen/opdracht2_MultiplePickAndPlace.py` een volledige uitwerking. Je kunt het gebruiken om de opstelling te demonstreren of om studenten die vastlopen verder te helpen.
 
 **Opdracht 3**
 
@@ -64,6 +64,6 @@ De bijbehorende presentaties (introductie, wereld van robotica, Python, kinemati
 
 ## Uitwerkingen
 
-Uitwerkingen staan in de map `workspace/uitwerkingen` (zie de README daar). Voor opdracht 2.1 is dat `MultiplePickAndPlace.py`, voor opdracht 3 `opdracht3_FruitPickAndPlace.py`.
+Uitwerkingen staan in de map `workspace/uitwerkingen` (zie de README daar). Voor opdracht 2.1 is dat `opdracht2_MultiplePickAndPlace.py`, voor opdracht 3 `opdracht3_FruitPickAndPlace.py`.
 
 Zie ook de [veelgestelde vragen](faq.md).

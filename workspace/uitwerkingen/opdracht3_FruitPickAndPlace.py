@@ -2,7 +2,10 @@
 UITWERKING opdracht 3: Part Picking met AI
 
 Start vanuit de map workspace:
-    python uitwerkingen/opdracht3_FruitPickAndPlace.py
+    python uitwerkingen/opdracht3_FruitPickAndPlace.py            (ONNX-model met OpenCV)
+    python uitwerkingen/opdracht3_FruitPickAndPlace_pt.py         (variant: .pt-model met PyTorch)
+    python uitwerkingen/opdracht3_FruitPickAndPlace_roboflow.py   (variant: Roboflow-webservice)
+De varianten gebruiken het programma in dit bestand, alleen met een andere detector.
 
 Werking per stuk fruit:
  1. Naar de observatiepositie, foto maken
@@ -36,6 +39,7 @@ from libraries.xarm_support.xarm_support import *
 TARGET_FRUIT = None          # "apple", "banana", "orange", of None voor alle soorten
 MIN_CONFIDENCE = 0.6         # detecties met een lagere zekerheid negeren
 MAX_PICKS = 10               # veiligheidsgrens
+DETECTOR_CONFIDENCE = 0.3    # laag; de keuze gebeurt met MIN_CONFIDENCE
 
 # -- Afmetingen (meet je eigen fruit!)
 FRUIT_HEIGHT = {             # hoogte van het liggende fruit in mm
@@ -136,13 +140,18 @@ def pick_and_place(robot, workspace, detection, nadir):
     vacuum_off(robot)
 
 
-def main():
+def main(detector=None):
+    """
+    :param detector: FruitDetector, FruitDetectorTorch of FruitDetectorRoboflow
+                     (standaard FruitDetector: ONNX-model met OpenCV)
+    """
     workspace = Workspace()
     try:
         workspace.load(config.WORKSPACE_FILE)
     except (OSError, ValueError) as e:
         raise SystemExit(f"{e}\nRun tools/calibrate_workspace.py first.")
-    detector = FruitDetector(conf_threshold=0.3)  # laag; de keuze gebeurt met MIN_CONFIDENCE
+    if detector is None:
+        detector = FruitDetector(conf_threshold=DETECTOR_CONFIDENCE)
 
     robot = XArmAPI(config.ROBOT_IP)
     robot.connect()

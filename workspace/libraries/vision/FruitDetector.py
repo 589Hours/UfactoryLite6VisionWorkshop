@@ -1,8 +1,11 @@
 """
 Fruit detection with the YOLOv5 "simplefruits" model (classes: apple, banana, orange).
 
-The model runs as ONNX file with OpenCV (cv2.dnn), so PyTorch is not needed.
-The model file is not in git; see config.FRUIT_MODEL_FILE for where to put it.
+Three detectors with the same methods (detect, detect_in_workspace, detect_workspace_image):
+- FruitDetector:          ONNX file with OpenCV (cv2.dnn); no PyTorch and no internet needed
+- FruitDetectorTorch:     .pt file with PyTorch / YOLOv5 (torch.hub; internet needed the first time)
+- FruitDetectorRoboflow:  the Roboflow web service (internet needed for every image)
+The model files are not in git; see FRUIT_MODEL_FILE and FRUIT_MODEL_PT_FILE in config.py.
 """
 import os
 from dataclasses import dataclass
@@ -174,3 +177,66 @@ def draw_detections(img, detections):
         cv2.putText(im_draw, text, (x1, max(y1 - 6, 12)), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 3)
         cv2.putText(im_draw, text, (x1, max(y1 - 6, 12)), cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
     return im_draw
+
+
+class FruitDetectorTorch(FruitDetector):
+    """
+    Same as FruitDetector, but runs the .pt model with PyTorch (YOLOv5 via torch.hub).
+    Needs: pip install -r requirements-ml.txt. The first time YOLOv5 is downloaded from GitHub.
+    """
+
+    def __init__(self, model_file=None, conf_threshold=0.5, nms_threshold=0.45, input_size=416):
+        import torch
+        if model_file is None:
+            import config
+            model_file = config.FRUIT_MODEL_PT_FILE
+        if not os.path.isfile(model_file):
+            raise FileNotFoundError(
+                f"Fruit model not found: {model_file}\n"
+                "Put SimpleFruitsv1iyolov5pytorch.pt in workspace/examples/support "
+                "(or change FRUIT_MODEL_PT_FILE in config.py).")
+        self.model = torch.hub.load('ultralytics/yolov5', 'custom', path=model_file)
+        self.model.conf = conf_threshold
+        self.model.iou = nms_threshold
+        self.conf_threshold = conf_threshold
+        self.input_size = input_size
+        self.classes = self.model.names
+
+    def detect(self, img):
+        """Detect fruit in a BGR camera image. Returns a list of Detection, best first."""
+        results = self.model(img[:, :, ::-1].copy(), size=self.input_size)  # YOLOv5 expects RGB
+        detections = []
+        for x1, y1, x2, y2, conf, cls in results.xyxy[0].tolist():
+            detections.append(Detection(label=self.classes[int(cls)], confidence=float(conf),
+                                        box=(x1, y1, x2, y2), center=((x1 + x2) / 2, (y1 + y2) / 2)))
+        detections.sort(key=lambda d: d.confidence, reverse=True)
+        return detections
+
+
+class FruitDetectorRoboflow(FruitDetector):
+    """
+    Same as FruitDetector, but sends every image to the Roboflow web service.
+    Needs: pip install -r requirements-ml.txt and an internet connection.
+    """
+
+    def __init__(self, api_key=None, project=None, version=None, conf_threshold=0.5, nms_threshold=0.3):
+        from roboflow import Roboflow
+        import config
+        api_key = api_key or config.ROBOFLOW_API_KEY
+        project = project or config.ROBOFLOW_PROJECT
+        version = version or config.ROBOFLOW_VERSION
+        self.model = Roboflow(api_key=api_key).workspace().project(project).version(version).model
+        self.conf_threshold = conf_threshold
+        self.nms_threshold = nms_threshold
+
+    def detect(self, img):
+        """Detect fruit in a BGR camera image. Returns a list of Detection, best first."""
+        result = self.model.predict(img, confidence=int(self.conf_threshold * 100),
+                                    overlap=int(self.nms_threshold * 100)).json()
+        detections = []
+        for p in result['predictions']:
+            cx, cy, w, h = p['x'], p['y'], p['width'], p['height']
+            detections.append(Detection(label=p['class'], confidence=float(p['confidence']),
+                                        box=(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), center=(cx, cy)))
+        detections.sort(key=lambda d: d.confidence, reverse=True)
+        return detections

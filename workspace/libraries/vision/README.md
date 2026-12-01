@@ -149,6 +149,14 @@ Herkent fruit met het YOLOv5-model `simplefruits` (klassen `apple`, `banana` en 
 | `detect_in_workspace(img, workspace_ratio=1.0)` | Zoekt ook de markers en geeft `(markers_gevonden, detecties)` terug. Alleen fruit binnen het werkvlak; elke detectie heeft dan een `workspace_pos` |
 | `detect_workspace_image(im_work)` | Zoekt fruit in het uitgesneden werkvlakbeeld (uitkomst van `extract_img_markers`). Kader en midden zijn in pixels van dat beeld; `workspace_pos` is ingevuld |
 
+Er zijn drie varianten met dezelfde methoden; alleen de manier van herkennen verschilt:
+
+| Klasse | Model | Nodig |
+|--------|-------|-------|
+| `FruitDetector` | ONNX-bestand (`FRUIT_MODEL_FILE`) met OpenCV | Alleen `requirements.txt` |
+| `FruitDetectorTorch(model_file=None, conf_threshold=0.5, ...)` | PyTorch-bestand `.pt` (`FRUIT_MODEL_PT_FILE`) via YOLOv5 en `torch.hub` | `requirements-ml.txt`; de eerste keer internet |
+| `FruitDetectorRoboflow(api_key=None, project=None, version=None, conf_threshold=0.5)` | Roboflow-webservice (`ROBOFLOW_*` in `config.py`) | `requirements-ml.txt` en internet |
+
 Een `Detection` heeft de velden `label` (`"apple"`, `"banana"` of `"orange"`), `confidence` (0 tot 1), `box` (`x1, y1, x2, y2` in camerapixels), `center` (`x, y` in camerapixels) en `workspace_pos` (`x_rel, y_rel`, direct te gebruiken in `Workspace.to_robot(*detectie.workspace_pos)`).
 
 | Functie | Beschrijving |

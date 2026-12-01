@@ -24,6 +24,12 @@ GRIPPER_TIME = 1.0          # seconden wachten tot de gripper open of dicht is
 # YOLOv5-model "simplefruits" (appel, banaan, sinaasappel) als ONNX-bestand. Het bestand staat niet in git;
 # je begeleider geeft het je. Zet het op deze plek of pas het pad aan.
 FRUIT_MODEL_FILE = os.path.join(WORKSPACE_DIR, 'examples', 'support', 'SimpleFruitsv1iyolov5pytorch-simplified.onnx')
+# Hetzelfde model als PyTorch-bestand, voor FruitDetectorTorch (pip install -r requirements-ml.txt)
+FRUIT_MODEL_PT_FILE = os.path.join(WORKSPACE_DIR, 'examples', 'support', 'SimpleFruitsv1iyolov5pytorch.pt')
+# Hetzelfde model bij de Roboflow-webservice, voor FruitDetectorRoboflow (internet nodig)
+ROBOFLOW_API_KEY = "K3sks4IiHf1jC7nMw6YN"
+ROBOFLOW_PROJECT = "simplefruits"
+ROBOFLOW_VERSION = 1
 
 # -- Camera
 CAMERA_INDEX = 0            # 0 = eerste USB-camera; probeer 1 of 2 als het beeld niet klopt

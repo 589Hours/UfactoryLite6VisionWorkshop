@@ -22,6 +22,7 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # allow running this file directly
 import config  # camera index: CAMERA_INDEX in workspace/config.py
+from libraries.vision.usbCamera import camera_from_config  # same camera settings as the other examples
 import cv2 as cv
 import base64
 import numpy as np
@@ -42,18 +43,15 @@ upload_url = "".join([
 
 print(upload_url)
 
-video = cv.VideoCapture(config.CAMERA_INDEX)
-
-# Check if camera opened successfully
-if not video.isOpened():
-    raise SystemExit(f"Cannot open camera with index {config.CAMERA_INDEX} (see CAMERA_INDEX in config.py)")
+# Camera with the settings from config.py (CAMERA_INDEX, brightness, contrast, saturation)
+camera = camera_from_config(display_stream=False)
 print("successfully opening video stream or file")
 
 
 # Infer via the Roboflow Infer API and return the result
 def infer():
     # Get the current image from the webcam
-    ret, frame = video.read()
+    frame = camera.take_photo(display_photo=False, fresh=False)
 
     # Resize (while maintaining the aspect ratio)
     # to improve speed and save bandwidth
@@ -80,7 +78,7 @@ def infer():
 
 
 # Main loop; infers sequentially until you press any key or close the window
-while video.isOpened():
+while True:
     # On any keypress, exit
     if cv.waitKey(5) != -1:
         break
@@ -95,5 +93,5 @@ while video.isOpened():
         break
 
 # Release resources when finished
-video.release()
+camera.end()
 cv.destroyAllWindows()

@@ -10,6 +10,7 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # allow running this file directly
 import config  # camera index: CAMERA_INDEX in workspace/config.py
+from libraries.vision.usbCamera import camera_from_config  # same camera settings as the other examples
 
 MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'support', 'SimpleFruitsv1iyolov5pytorch.pt')
 
@@ -96,14 +97,13 @@ class ObjectDetection:
         and write the output into a new file.
         :return: void
         """
-        cap = cv2.VideoCapture(config.CAMERA_INDEX)
+        # Camera with the settings from config.py (CAMERA_INDEX, brightness, contrast, saturation)
+        camera = camera_from_config(display_stream=False)
 
-        while cap.isOpened():
+        while True:
 
             start_time = time.perf_counter()
-            ret, frame = cap.read()
-            if not ret:
-                break
+            frame = camera.take_photo(display_photo=False, fresh=False)
             results = self.score_frame(frame)
             frame = self.plot_boxes(results, frame)
             end_time = time.perf_counter()
@@ -118,7 +118,7 @@ class ObjectDetection:
             if cv2.getWindowProperty("img", cv2.WND_PROP_VISIBLE) < 1:
                 break
 
-        cap.release()
+        camera.end()
         cv2.destroyAllWindows()
 
 

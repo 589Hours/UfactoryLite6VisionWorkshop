@@ -7,6 +7,7 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # allow running this file directly
 import config  # camera index: CAMERA_INDEX in workspace/config.py
+from libraries.vision.usbCamera import camera_from_config  # same camera settings as the other examples
 from roboflow import Roboflow
 import cv2
 
@@ -15,18 +16,11 @@ project = rf.workspace().project("simplefruits")
 model = project.version(1).model
 
 
-camera_index = config.CAMERA_INDEX
-
-# define a video capture object
-vid = cv2.VideoCapture(camera_index)
-if not vid.isOpened():
-    raise SystemExit(f"Cannot open camera with index {camera_index}")
+# Camera with the settings from config.py (CAMERA_INDEX, brightness, contrast, saturation)
+camera = camera_from_config(display_stream=False)
 
 while(True):
-    ret, frame = vid.read()
-    if not ret:
-        print("Could not read a frame from the camera")
-        break
+    frame = camera.take_photo(display_photo=False, fresh=False)
     cv2.imshow('Original', frame)
     image = frame
 
@@ -58,8 +52,8 @@ while(True):
     # window closed with the X button
     if any(cv2.getWindowProperty(name, cv2.WND_PROP_VISIBLE) < 1 for name in ('Original', 'predictions')):
         break
-# After the loop release the cap object
-vid.release()
+# After the loop release the camera
+camera.end()
 cv2.destroyAllWindows()
 
 # visualize your prediction

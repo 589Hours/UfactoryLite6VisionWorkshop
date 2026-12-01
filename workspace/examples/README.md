@@ -57,9 +57,9 @@ Zoekt een object op het werkvlak (kleur en vorm via `OBJECT_COLOR` en `OBJECT_TY
 
 Test de fruitherkenning van opdracht 3. De robot gaat naar de observatiepositie en via een menu kun je een foto nemen (`p`). Het programma toont de gevonden markers en het fruit met kader, soort en zekerheid (confidence), en print per stuk fruit de positie in het werkvlak en in robotcoördinaten (als `workspace.json` er is). Met `q` gaat de robot terug naar home en stopt het programma. Het modelbestand moet aanwezig zijn, zie `FRUIT_MODEL_FILE` in `config.py`.
 
-### `SimpleFruits.py`, `SimpleFruitsRoboflow.py`
+### `SimpleFruitsRoboflow.py`
 
-Fruitherkenning met een model van Roboflow (`simplefruits`) op het livebeeld van de camera. `SimpleFruits.py` stuurt elk beeld naar de Roboflow-webservice en toont het resultaat; `SimpleFruitsRoboflow.py` tekent de gevonden objecten zelf in het beeld. Stoppen kan met een willekeurige toets (met het beeldvenster actief) of door op het kruisje van een venster te klikken. Beide scripts zijn nog niet getest.
+Fruitherkenning met een model van Roboflow (`simplefruits`) op het livebeeld van de camera. Het script stuurt elk beeld naar de Roboflow-webservice en tekent de gevonden objecten zelf in het beeld: per soort een eigen kleur, met de zekerheid boven en het midden en de grootte in pixels onder het kader. Stoppen kan met een willekeurige toets (met het beeldvenster actief) of door op het kruisje van een venster te klikken. Dit script is nog niet getest.
 
 ### `SimpleFruitsYoloV5.py`
 

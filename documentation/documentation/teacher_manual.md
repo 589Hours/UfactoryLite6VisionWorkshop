@@ -64,6 +64,6 @@ De bijbehorende presentaties (introductie, wereld van robotica, Python, kinemati
 
 ## Uitwerkingen
 
-Deze repository is openbaar. Bewaar uitwerkingen daarom niet hier, maar in een aparte, besloten map voor begeleiders.
+Uitwerkingen staan in de map `workspace/uitwerkingen` (zie de README daar). Voor opdracht 2.1 is `examples/MultiplePickAndPlace.py` een volledige uitwerking; voor opdracht 3 is dat `uitwerkingen/opdracht3_FruitPickAndPlace.py`.
 
 Zie ook de [veelgestelde vragen](faq.md).

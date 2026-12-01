@@ -7,6 +7,7 @@ Deze map bevat de Python-code voor de UFactory Lite 6 Vision Workshop: robot- en
 | Pad | Inhoud |
 |---|---|
 | `examples\` | Voorbeelden voor de robot, camera, objectherkenning, pick-and-place en transformaties. |
+| `uitwerkingen\` | Uitwerkingen van de opdrachten, voor begeleiders. |
 | `tools\` | Hulpprogramma's voor werkvlakkalibratie, camerabeelden, HSV-filters en het uitlezen van robotposities. |
 | `libraries\` | Map voor gedeelde workshopcode. |
 | `Images\` | Afbeeldingen voor gebruik bij de voorbeelden. |

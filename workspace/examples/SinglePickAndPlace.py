@@ -21,6 +21,7 @@ from xarm.wrapper import XArmAPI
 
 import config
 from libraries.vision.usbCamera import camera_from_config
+from libraries.vision import display  # windows: use display.show instead of cv2.imshow
 from libraries.vision.markers_detection import draw_markers
 from libraries.vision.ObjectDetector import ObjectDetector
 from libraries.vision.Workspace import Workspace
@@ -31,7 +32,8 @@ OBJECT_TYPE = ObjectType.ANY
 OBJECT_COLOR = ColorHSV.BLUE
 
 APPROACH_HEIGHT = 10.0   # mm above the object
-GRASP_Z_OFFSET = 0.0     # mm added to the workspace height when grasping, tune for object height
+GRASP_Z_OFFSET = 0.0     # mm added to the calibrated workspace height when grasping; see "Grijphoogte instellen"
+                         # in assignment 2: the calibration tool tip and the gripper grasp point may differ in height
 GRIPPER_ROLL = 180       # gripper pointing down
 GRIPPER_PITCH = 0
 GRIPPER_YAW_OFFSET = 0.0 #90.0  # deg, correction between object angle and gripper orientation
@@ -70,8 +72,8 @@ def main():
 
         # 2. Detect markers
         found, im_markers = draw_markers(image, workspace_ratio=1.0)
-        cv2.imshow("Markers", im_markers)
-        cv2.waitKey(1)
+        display.show("Markers", im_markers)
+        display.wait_key(1)
         if not found:
             print("Workspace markers not found")
             return
@@ -87,8 +89,8 @@ def main():
             print("No object found")
             return
         print("Object", obj_type, obj_color, "relative position:", result_pose)
-        cv2.imshow("Object", im_draw)
-        cv2.waitKey(1)
+        display.show("Object", im_draw)
+        display.wait_key(1)
 
         # 4. Absolute position relative to the robot
         obj_x, obj_y, obj_z = workspace.to_robot(result_pose.x, result_pose.y)
@@ -119,11 +121,11 @@ def main():
         moveToJointAngles(robot, home_joint_angles)
 
         print("Press any key in an image window to finish")
-        cv2.waitKey(0)
+        display.wait_key(0)
     finally:
         if camera is not None:
             camera.end()
-        cv2.destroyAllWindows()
+        display.close_all()
         robot.disconnect()
 
 

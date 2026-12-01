@@ -7,6 +7,8 @@ import numpy as np
 from PIL import ImageEnhance
 from PIL import Image as PILImage
 
+from libraries.vision import display
+
 
 class usbCamera:
     """
@@ -14,6 +16,9 @@ class usbCamera:
 
     take_photo() waits for a frame captured after the call, so a photo taken directly
     after a robot movement does not show the scene from before or during the movement.
+
+    The background thread only reads frames. Windows (live stream and photos) are shown
+    through libraries.vision.display, because OpenCV windows must all be handled by one thread.
     """
 
     FIRST_FRAME_TIMEOUT = 5.0  # seconds
@@ -93,8 +98,7 @@ class usbCamera:
                     width = display_frame.shape[1]
                     cv2.line(display_frame, (int(width/2), 0), (int(width/2), height-1), (0, 255, 0), 1)
                     cv2.line(display_frame, (0, int(height/2)), (width-1, int(height/2)), (0, 255, 0), 1)
-                cv2.imshow(self.stream_frame_name, display_frame)
-                cv2.waitKey(1)
+                display.show(self.stream_frame_name, display_frame)
 
         self.abort_ready = True
 
@@ -116,8 +120,8 @@ class usbCamera:
         self.abort = True
         if self.thread.is_alive() and threading.current_thread() is not self.thread:
             self.thread.join(timeout=2.0)
-        # Destroy all the windows
-        cv2.destroyAllWindows()
+        # Close all the windows
+        display.close_all()
         self.vid.release()
 
     def take_photo(self, display_photo=True, frame_name="Photo", fresh=True):
@@ -140,14 +144,12 @@ class usbCamera:
         if self.calibration is not None:
             self.photo = self.calibration.undistort_image(self.photo)
         if display_photo:
-            cv2.imshow(frame_name, self.photo)
-            cv2.waitKey(1)
+            display.show(frame_name, self.photo)
         return self.photo
 
     def display_photo(self, frame_name="Photo"):
         if self.photo is not None:
-            cv2.imshow(frame_name, self.photo)
-            cv2.waitKey(1)
+            display.show(frame_name, self.photo)
 
     def adjust_image(self, img):
         if self.brightness == self.contrast == self.saturation == 1.:

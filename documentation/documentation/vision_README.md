@@ -8,6 +8,7 @@ from libraries.vision.markers_detection import extract_img_markers, draw_markers
 from libraries.vision.ObjectDetector import ObjectDetector
 from libraries.vision.Workspace import Workspace
 from libraries.vision.enums import *
+from libraries.vision import display
 ```
 
 Overzicht van de bestanden:
@@ -15,6 +16,7 @@ Overzicht van de bestanden:
 | Bestand | Inhoud |
 |---------|--------|
 | [usbCamera.py](./usbCamera.py) | USB-camera met livestream en foto's |
+| [display.py](./display.py) | Vensters tonen vanuit één thread (vervangt `cv2.imshow`/`cv2.waitKey`) |
 | [markers_detection.py](./markers_detection.py) | Herkennen van de vier werkvlakmarkers |
 | [ObjectDetector.py](./ObjectDetector.py) | Objecten zoeken op kleur en vorm |
 | [Workspace.py](./Workspace.py) | Werkvlak: relatieve beeldpositie naar robotpositie |
@@ -31,7 +33,7 @@ Overzicht van de bestanden:
 
 ### `usbCamera(cameraIndex=0, display_stream=True, frame_name="Stream", rotate_frame=False, calibration=None)`
 
-Opent de camera en leest in een aparte thread continu beelden, in het tempo van de camera zelf (zo raakt de buffer van de driver nooit vol met oude beelden). Is `display_stream` waar, dan wordt het livebeeld in een venster getoond. Met `rotate_frame` wordt het beeld 180° gedraaid. Met `calibration` (een `CalibrationObject`) worden foto's gecorrigeerd voor lensvervorming. Geeft de camera binnen 5 seconden geen beeld, dan volgt een `RuntimeError`.
+Opent de camera en leest in een aparte thread continu beelden, in het tempo van de camera zelf (zo raakt de buffer van de driver nooit vol met oude beelden). Is `display_stream` waar, dan wordt het livebeeld in een venster getoond. Met `rotate_frame` wordt het beeld 180° gedraaid. Met `calibration` (een `CalibrationObject`) worden foto's gecorrigeerd voor lensvervorming. Geeft de camera binnen 5 seconden geen beeld, dan volgt een `RuntimeError`. De camerathread leest alleen beelden; de livestream en foto's worden getoond via `display.py`.
 
 | Methode | Beschrijving |
 |---------|--------------|
@@ -56,6 +58,29 @@ camera = camera_from_config()
 image = camera.take_photo()
 camera.end()
 ```
+
+---
+
+## display.py
+
+OpenCV-vensters zijn niet thread-safe: onder Windows hoort een venster bij de thread die het maakte, en het reageert alleen als diezelfde thread `cv2.waitKey()` aanroept. De livestream van de camera moet doorlopen terwijl je programma wacht op `input()` of op een robotbeweging. Daarom worden alle vensters door één achtergrondthread getoond. Gebruik in programma's met de camera deze functies in plaats van die van OpenCV:
+
+| Functie | In plaats van | Beschrijving |
+|---------|---------------|--------------|
+| `display.show(name, img)` | `cv2.imshow(name, img)` | Toont een beeld in het venster `name` |
+| `display.wait_key(delay=0)` | `cv2.waitKey(delay)` | Wacht op een toets in een van de vensters (in ms; 0 = tot er een toets is ingedrukt of alle vensters dicht zijn). Geeft de toetscode of -1 |
+| `display.close(name)` | `cv2.destroyWindow(name)` | Sluit één venster |
+| `display.close_all()` | `cv2.destroyAllWindows()` | Sluit alle vensters |
+
+```python
+from libraries.vision import display
+
+display.show("Resultaat", image)
+display.wait_key(0)
+display.close_all()
+```
+
+> Gebruik in één programma niet zowel `cv2.imshow` als `display.show`. Programma's zonder livestream, zoals `tools/hsvFilterFromFile.py` en `tools/hsvFilterFromStream.py` (met `display_stream=False`), gebruiken gewoon `cv2.imshow`.
 
 ---
 
@@ -92,7 +117,6 @@ Zoekt de vier cirkelvormige markers in de hoeken van het werkvlak. De markers wo
 | Methode | Beschrijving |
 |---------|--------------|
 | `extract_object_with_hsv(img)` | Volledige pijplijn: werkvlak uitsnijden, kleurfilter, grootste object zoeken. Geeft `(status, pose, objecttype, kleur, beeld)` terug. De positie in `pose.x` en `pose.y` is relatief (0 tot 1) binnen het werkvlak, `pose.yaw` is de hoek |
-| `extract_all_object_with_hsv(img, workspace)` | Alle objecten zoeken. **Nog niet geïmplementeerd**: geeft altijd `status = False` |
 | `image_preprocess_with_hsv(im_work, use_s_prime=False)` | HSV-drempel gevolgd door een morfologische "open"-bewerking |
 | `extract_biggest_blob(im_thresh)` | Zoekt het grootste object en bepaalt middelpunt, hoek, type en kleur (blauw, groen of rood) |
 | `relative_pos_from_pixels(x, y)` | Pixelpositie naar relatieve positie (0 tot 1) |

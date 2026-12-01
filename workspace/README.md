@@ -10,7 +10,6 @@ Deze map bevat de Python-code voor de UFactory Lite 6 Vision Workshop: robot- en
 | `tools\` | Hulpprogramma's voor werkvlakkalibratie, camerabeelden, HSV-filters en het uitlezen van robotposities. |
 | `libraries\` | Map voor gedeelde workshopcode. |
 | `Images\` | Afbeeldingen voor gebruik bij de voorbeelden. |
-| `yolov5\` | YOLOv5-code voor lokale objectherkenning. |
 | `config.py` | Centrale instellingen: IP-adres van de robot, camera-index, lenscorrectie en debugvensters. |
 | `workspace.json` | Kalibratieposes van de vier hoeken van het werkvlak (gemaakt met `tools\calibrate_workspace.py`). |
 | `camera_intrinsics.json` | Cameraparameters voor de optionele lenscorrectie. |

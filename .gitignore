@@ -1,2 +1,10 @@
 __pycache__/
 *.py[cod]
+
+# Virtuele omgeving
+.venv/
+
+# Externe code en grote modelbestanden: niet in git (zie workspace/examples/README.md)
+workspace/yolov5/
+workspace/examples/support/*.pt
+workspace/examples/support/*.onnx

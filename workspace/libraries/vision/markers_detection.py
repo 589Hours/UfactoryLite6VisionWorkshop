@@ -248,7 +248,8 @@ def complicated_sort_markers(list_markers, workspace_ratio):
     list_marker_1 = [marker for marker in list_markers if marker.identifiant == id_first_marker]
     list_marker_2 = [marker for marker in list_markers if marker.identifiant == id_second_marker]
     if list_marker_1:
-        list_combinaisons_marker_2 = itertools.combinations(list_marker_2, 3)
+        # A list, not an iterator: it is used again for every candidate of marker 1
+        list_combinaisons_marker_2 = list(itertools.combinations(list_marker_2, 3))
         for marker1 in list_marker_1:
             for combi_markers2 in list_combinaisons_marker_2:
                 combin = [marker1] + list(combi_markers2)
@@ -256,7 +257,7 @@ def complicated_sort_markers(list_markers, workspace_ratio):
                 list_combinaisons.append(sort_markers_detection(combin))
     else:
         for combinaison in itertools.combinations(list_marker_2, 4):
-            list_combinaisons.append(combinaison)
+            list_combinaisons.append(sort_markers_detection(list(combinaison)))
     if not list_combinaisons:
         return None
 
@@ -301,7 +302,7 @@ def find_markers_from_img_thresh(img_thresh, max_dist_between_centers=3, min_rad
         center_marker = marker1.get_center()
 
         for potential_marker2 in list_potential_markers[i + 1:]:
-            if potential_marker.is_merged:
+            if potential_marker2.is_merged:
                 continue
             center_potential = potential_marker2.get_center()
             if center_potential[0] - center_marker[0] > max_dist_between_centers:

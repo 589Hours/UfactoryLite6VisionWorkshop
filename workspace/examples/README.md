@@ -63,7 +63,7 @@ Fruitherkenning met een model van Roboflow (`simplefruits`) op het livebeeld van
 
 ### `SimpleFruitsYoloV5.py`
 
-Fruitherkenning met een lokaal YOLOv5-model (`support\SimpleFruitsv1iyolov5pytorch.pt`) op het livebeeld, inclusief weergave van de FPS. Druk op een willekeurige toets (met het beeldvenster actief) of klik op het kruisje van het venster om te stoppen. Dit script is nog niet getest. YOLOv5 moet geïnstalleerd zijn (`yolov5` is aanwezig in de map `workspace`).
+Fruitherkenning met een lokaal YOLOv5-model (`support\SimpleFruitsv1iyolov5pytorch.pt`) op het livebeeld, inclusief weergave van de FPS. Druk op een willekeurige toets (met het beeldvenster actief) of klik op het kruisje van het venster om te stoppen. Dit script is nog niet getest. YOLOv5 wordt bij de eerste start via `torch.hub` van GitHub gedownload (internet nodig). Het modelbestand staat niet in git (te groot); zet `SimpleFruitsv1iyolov5pytorch.pt` zelf in de map `examples\support`.
 
 > De Roboflow-scripts bevatten een API-sleutel in de code. Zet deze liever in een omgevingsvariabele en deel hem niet.
 
@@ -84,4 +84,4 @@ Uitleg-voorbeeld met `pytransform3d` en `ikpy`: transformaties tussen wereld, vo
 | Bestand | Beschrijving |
 |---------|--------------|
 | `cam_intrinsics.yaml` | Cameraparameters (intrinsics); dezelfde waarden staan in `workspace\camera_intrinsics.json`, dat wordt gebruikt voor lenscorrectie (`UNDISTORT` in `config.py`) |
-| `support\` | Getraind YOLOv5-model (`.pt` en `.onnx`) voor de fruitherkenning |
+| `support\` | Plaats hier het getrainde YOLOv5-model (`.pt` en `.onnx`) voor de fruitherkenning; deze bestanden staan niet in git |

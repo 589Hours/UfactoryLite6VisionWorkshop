@@ -1,6 +1,6 @@
 # Opdracht 1: Part picking and placing
 
-:::{info}
+:::{important}
 Voordat je aan de opdracht begint, dien je de volgende instructies te doorlopen:
 - Installatie van de software en workshop bestanden, zie [Installatie instructies](install.md)
 - Verbind de Ufactory Lite 6 robot met je computer en zorg dat deze correct is ingesteld, zie [setup instructies](setup.md)

@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) 
 import config
 from xarm.wrapper import XArmAPI
 from libraries.vision.usbCamera import camera_from_config
+from libraries.vision import display  # windows: use display.show instead of cv2.imshow
 from libraries.vision.markers_detection import *
 from libraries.vision.enums import *
 from libraries.xarm_support.xarm_support import *
@@ -54,17 +55,17 @@ def main():
             result = False
             result, crop_image = extract_img_markers(image, workspace_ratio=1.0)
             if result:
-                cv2.imshow("Crop", crop_image)
+                display.show("Crop", crop_image)
             else:
                 print("Unable to extract image markers")
 
             result, marker_image = draw_markers(image, workspace_ratio=1.0)
             if result:
-                cv2.imshow("Marker", marker_image)
+                display.show("Marker", marker_image)
             else:
                 print("Unable to draw image markers")
 
-            cv2.waitKey(1)
+            display.wait_key(1)
             time.sleep(1)
 
 if __name__ == "__main__":

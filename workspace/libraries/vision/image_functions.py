@@ -4,6 +4,7 @@ import cv2
 
 from libraries.vision.enums import *
 from libraries.vision.markers_detection import extract_img_markers, draw_markers
+from libraries.vision import display
 
 # Image Processing
 def threshold_hsv(img, list_min_hsv, list_max_hsv, reverse_hue=False, use_s_prime=False):
@@ -236,8 +237,8 @@ def show_and_check_close(window_name, img):
     :return: boolean indicating if the user wanted to leave
     :rtype: bool
     """
-    cv2.imshow(window_name, img)
-    return cv2.waitKey(1) in keys_leave
+    display.show(window_name, img)
+    return display.wait_key(1) in keys_leave
 
 
 def show_img(window_name, img, wait_ms=1):
@@ -257,8 +258,8 @@ def show_img(window_name, img, wait_ms=1):
         wait_ms = int(wait_ms)
     if wait_ms < 1:
         wait_ms = 1
-    cv2.imshow(window_name, img)
-    return cv2.waitKey(wait_ms)
+    display.show(window_name, img)
+    return display.wait_key(wait_ms)
 
 
 def show_and_wait_close(window_name, img):
@@ -272,8 +273,8 @@ def show_and_wait_close(window_name, img):
     :return: None
     :rtype: None
     """
-    cv2.imshow(window_name, img)
-    cv2.waitKey(0)
+    display.show(window_name, img)
+    display.wait_key(0)
 
 
 # -- IMAGE EDITING

@@ -21,7 +21,8 @@ debug.SHOW_MARKER_DEBUG = False
 
 from libraries.vision.enums import ColorHSV, ObjectType
 from libraries.vision.image_functions import get_contour_angle, threshold_hsv
-from libraries.vision.markers_detection import extract_img_markers, draw_markers
+from libraries.vision.markers_detection import (extract_img_markers, draw_markers, complicated_sort_markers,
+                                                Marker, PotentialMarker)
 from libraries.vision.ObjectDetector import ObjectDetector
 from libraries.vision.Workspace import Workspace
 from libraries.xarm_support.xarm_support import xarm_pose
@@ -60,6 +61,30 @@ class TestMarkers(unittest.TestCase):
     def test_no_markers_in_empty_image(self):
         found, _ = extract_img_markers(np.full((480, 640, 3), 255, np.uint8))
         self.assertFalse(found)
+
+
+class TestMarkerSorting(unittest.TestCase):
+    @staticmethod
+    def marker(x, y, identifiant):
+        marker = Marker(PotentialMarker((x, y), 10))
+        marker.identifiant = identifiant
+        return marker
+
+    def test_five_candidates_tries_every_anchor_marker(self):
+        # Regression test: with more than four candidates only the first type-A marker was tried
+        corners = [self.marker(100, 100, "A"), self.marker(300, 100, "B"),
+                   self.marker(300, 300, "B"), self.marker(100, 300, "B")]
+        extra = self.marker(180, 200, "A")  # e.g. a round object that looks like a marker
+        result = complicated_sort_markers([extra] + corners, workspace_ratio=1.0)
+        self.assertIsNotNone(result)
+        self.assertEqual([m.get_center() for m in result], [(100, 100), (300, 100), (300, 300), (100, 300)])
+
+    def test_four_of_five_same_type_are_sorted(self):
+        # Without a single anchor marker the four corners must still come back in order 1-2-3-4
+        corners = [self.marker(300, 300, "B"), self.marker(100, 100, "B"),
+                   self.marker(100, 300, "B"), self.marker(300, 100, "B")]
+        result = complicated_sort_markers(corners + [self.marker(700, 650, "B")], workspace_ratio=1.0)
+        self.assertEqual([m.get_center() for m in result], [(100, 100), (300, 100), (300, 300), (100, 300)])
 
 
 class TestObjectDetector(unittest.TestCase):
@@ -114,6 +139,16 @@ class TestThreshold(unittest.TestCase):
         mask = threshold_hsv(img, *ColorHSV.RED)
         self.assertTrue(np.all(mask[:, :10] == 255))
         self.assertTrue(np.all(mask[:, 10:] == 0))
+
+
+class TestTransformFunctions(unittest.TestCase):
+    def test_euler_round_trip_with_list_input(self):
+        # Regression test: euler_from_matrix failed on NumPy 2 (np.array(copy=False))
+        from libraries.vision.transform_functions import euler_matrix, euler_from_matrix
+        angles = (0.1, -0.2, 0.3)
+        matrix = euler_matrix(*angles).tolist()
+        for result, expected in zip(euler_from_matrix(matrix), angles):
+            self.assertAlmostEqual(result, expected)
 
 
 class TestWorkspace(unittest.TestCase):

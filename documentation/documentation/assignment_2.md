@@ -120,6 +120,16 @@ Na het succesvol kalibreren van de workspace wordt het JSON-bestand `workspace/w
 Als de workspace verschoven is, moet je de kalibratie opnieuw uitvoeren om ervoor te zorgen dat de objectdetector de juiste posities van de objecten kan bepalen.
 :::
 
+### Grijphoogte instellen
+De `z`-waarden in `workspace.json` zijn de robotposities waarbij de **punt van de kalibratietool** het papier raakt. De pick-and-place-scripts grijpen op die hoogte plus `GRASP_Z_OFFSET` (bovenin het script, standaard `0.0` mm). Dat klopt alleen als het grijppunt van de gripper even ver onder de robotflens zit als de punt van de kalibratietool. Is dat niet zo, dan grijpt de robot steeds te hoog of te laag.
+
+Zo bepaal je `GRASP_Z_OFFSET`:
+1. Leg een object op het werkvlak en zet de robot met de hand zo neer dat de gripper het object goed kan vastpakken (bijvoorbeeld halverwege de hoogte van het object).
+2. Lees de `z`-waarde af met `print_robot_position.py` (map `workspace/tools`).
+3. `GRASP_Z_OFFSET` = deze `z` min de `z` van het werkvlak op die plek (ongeveer het gemiddelde van de vier `z`-waarden in `workspace.json`).
+
+Een positieve waarde betekent hoger grijpen. Vul dezelfde waarde in bij `SinglePickAndPlace.py` en `MultiplePickAndPlace.py`.
+
 ## Testen van enkelvoudige Pick and Place
 Met het script `SinglePickAndPlace.py` (map `workspace/examples`, zie ook [examples_README.md](examples_README.md)) test je de enkelvoudige pick-and-place-functionaliteit van de robot. Het script gebruikt de camera en de objectdetector om een object te herkennen, rekent de positie om naar robotcoördinaten met behulp van de eerder gekalibreerde workspace (`workspace.json`), en stuurt vervolgens de robot aan om het object op te pakken en naar de opgegeven locatie te verplaatsen. Zorg ervoor dat de objecten correct zijn gepositioneerd binnen de gekalibreerde workspace voordat je het script uitvoert.
 

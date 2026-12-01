@@ -4,7 +4,7 @@ Hulpfuncties om debugvensters en -meldingen van de vision-bibliotheek aan of uit
 De instellingen komen uit workspace/config.py (SHOW_DETECTOR_WINDOWS, SHOW_MARKER_DEBUG).
 Zonder config.py staan de detectorvensters aan en de markerdebug uit.
 """
-import cv2
+from libraries.vision import display
 
 try:
     import config as _config
@@ -17,12 +17,12 @@ except ImportError:
 
 def show_detector_window(name, img):
     if SHOW_DETECTOR_WINDOWS:
-        cv2.imshow(name, img)
+        display.show(name, img)
 
 
 def show_marker_window(name, img):
     if SHOW_MARKER_DEBUG:
-        cv2.imshow(name, img)
+        display.show(name, img)
 
 
 def marker_log(*args):

@@ -25,7 +25,7 @@ Controleer vooraf op elke laptop dat `python -m unittest discover -s tests` (in 
 2. Opdracht 1: robot bewegen in cartesische en gewrichtsruimte, oppakken en een muur bouwen zonder camera.
 3. Opdracht 2: camera monteren, markers testen, HSV-waarden bepalen, werkvlak kalibreren, pick-and-place met vision en sorteren op kleur en vorm.
 
-De presentaties in de map `presentaties` sluiten aan bij deze volgorde (introductie, wereld van robotica, Python, kinematica, vision).
+De bijbehorende presentaties (introductie, wereld van robotica, Python, kinematica, vision) sluiten aan bij deze volgorde. Ze staan niet in deze repository.
 
 ## Aandachtspunten per opdracht
 
@@ -40,7 +40,7 @@ De presentaties in de map `presentaties` sluiten aan bij deze volgorde (introduc
 - `markerTest.py` moet alle vier markers vinden. Lukt dat niet, dan is de belichting meestal te ongelijk of valt een marker buiten beeld.
 - De HSV-waarden in `enums.py` zijn een startpunt; onder andere licht moeten studenten ze opnieuw bepalen met `hsvFilterFromStream.py`.
 - Na elke verschuiving van het werkvlak moet `calibrate_workspace.py` opnieuw. Het resultaat komt altijd in `workspace/workspace.json`. Liggen de vier punten op dezelfde plek (de student heeft steeds op Enter gedrukt zonder de robot te verplaatsen), dan slaat het script niets op.
-- Pakt de robot net naast het object, controleer dan eerst de kalibratie en daarna `GRASP_Z_OFFSET` en `GRIPPER_YAW_OFFSET` in het script.
+- Pakt de robot net naast het object, controleer dan eerst de kalibratie en daarna `GRASP_Z_OFFSET` en `GRIPPER_YAW_OFFSET` in het script. Grijpt hij structureel te hoog of te laag, dan verschilt de punt van de kalibratietool in hoogte van het grijppunt van de gripper; zie "Grijphoogte instellen" in opdracht 2.
 - Voor 2.1 (sorteren) is `MultiplePickAndPlace.py` een volledig voorbeeld. Laat studenten het eerst begrijpen en daarna aanpassen, bijvoorbeeld met andere bakposities of een extra kleur.
 
 ## Beoordeling (suggestie)

@@ -6,7 +6,7 @@ Start vanuit de map workspace:
 
 Werking per stuk fruit:
  1. Naar de observatiepositie, foto maken
- 2. Markers en fruit zoeken (FruitDetector, YOLOv5-model simplefruits)
+ 2. Werkvlak uitsnijden met de markers en daarin fruit zoeken (FruitDetector, YOLOv5-model simplefruits)
  3. Beste detectie kiezen (soort, zekerheid)
  4. Positie omrekenen naar robotcoordinaten, met correctie voor parallax
     (de camera ziet de bovenkant van het fruit niet recht van boven)
@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) 
 
 import time
 
+import cv2
 from xarm.wrapper import XArmAPI
 
 import config
@@ -62,16 +63,19 @@ BINS = {
 
 
 def look(camera, detector):
-    """Foto maken en fruit zoeken. Geeft (detecties, nadir) terug; nadir is het punt
-    recht onder de camera als relatieve werkvlakpositie (of None zonder markers)."""
+    """Foto maken, werkvlak uitsnijden en daarin fruit zoeken. Geeft (detecties, nadir) terug;
+    nadir is het punt recht onder de camera als relatieve werkvlakpositie (of None zonder markers)."""
     image = camera.take_photo(display_photo=False)
     matrix, size = get_workspace_transform(image)
     if matrix is None:
         print("Workspace markers not found")
-        display.show("Fruit", image)
+        display.show("Camera", image)
         return [], None
-    _, detections = detector.detect_in_workspace(image)
-    display.show("Fruit", draw_detections(image, detections))
+    # Uitgesneden en rechtgetrokken werkvlak, hetzelfde beeld als extract_img_markers() geeft
+    im_work = cv2.warpPerspective(image, matrix, size)
+    detections = detector.detect_workspace_image(im_work)
+    display.show("Camera", image)
+    display.show("Fruit", draw_detections(im_work, detections))
     # Aanname: de camera kijkt (ongeveer) recht naar beneden, dus het midden van het beeld ligt recht onder de camera
     h, w = image.shape[:2]
     nadir = image_to_workspace((w / 2, h / 2), matrix, size)

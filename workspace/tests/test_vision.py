@@ -183,6 +183,13 @@ class TestFruitDetector(unittest.TestCase):
                     self.assertAlmostEqual(x_rel, x_exp, delta=0.01)
                     self.assertAlmostEqual(y_rel, y_exp, delta=0.01)
 
+    def test_workspace_image_positions(self):
+        from libraries.vision.FruitDetector import FruitDetector, Detection
+        detector = FruitDetector.__new__(FruitDetector)  # no model needed
+        detector.detect = lambda img: [Detection("apple", 0.9, (90, 190, 110, 210), (100.0, 200.0))]
+        detections = detector.detect_workspace_image(np.zeros((400, 400, 3), np.uint8))
+        self.assertEqual(detections[0].workspace_pos, (0.5, 0.25))  # (x_rel: row, y_rel: column)
+
     def test_model_runs(self):
         import config
         if not os.path.isfile(config.FRUIT_MODEL_FILE):

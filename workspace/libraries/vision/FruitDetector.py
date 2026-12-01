@@ -85,6 +85,7 @@ class FruitDetector:
         detector = FruitDetector()
         detections = detector.detect(image)                         # in camera pixels
         found, detections = detector.detect_in_workspace(image)     # also position in the workspace
+        detections = detector.detect_workspace_image(im_work)       # on the extracted workspace image
     """
 
     def __init__(self, model_file=None, conf_threshold=0.5, nms_threshold=0.45, input_size=416,
@@ -129,6 +130,20 @@ class FruitDetector:
                 detection.workspace_pos = (x_rel, y_rel)
                 result.append(detection)
         return True, result
+
+
+    def detect_workspace_image(self, im_work):
+        """
+        Detect fruit in the extracted (warped) workspace image, the image that
+        markers_detection.extract_img_markers() returns.
+
+        Box and center are in pixels of im_work; workspace_pos is filled for Workspace.to_robot().
+        """
+        detections = self.detect(im_work)
+        height, width = im_work.shape[:2]
+        for d in detections:
+            d.workspace_pos = (d.center[1] / height, d.center[0] / width)
+        return detections
 
 
 def image_to_workspace(point, matrix, size):

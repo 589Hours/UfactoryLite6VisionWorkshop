@@ -150,7 +150,7 @@ Maak een programma dat een aantal willekeurige objecten uitsorteert.
 - Kleur: Sorteer de objecten op basis van hun kleur.
 - Vorm: Sorteer de objecten op basis van hun vorm (bijvoorbeeld vierkant of rond, zie de klasse `ObjectType` in `libraries/vision/enums.py`).
 
-Het programma moet de objecten detecteren met behulp van de camera en vervolgens de robot aansturen om de objecten naar de juiste locaties te verplaatsen. Je kunt hiervoor het script `SinglePickAndPlace.py` als basis gebruiken; `MultiplePickAndPlace.py` laat zien hoe je meerdere objecten in bakjes sorteert en aanpassen aan de specifieke eisen van de opdracht.
+Het programma moet de objecten detecteren met behulp van de camera en vervolgens de robot aansturen om de objecten naar de juiste locaties te verplaatsen. Je kunt hiervoor het script `SinglePickAndPlace.py` als basis gebruiken. `MultiplePickAndPlace.py` laat zien hoe je meerdere objecten in bakjes sorteert; pas dat aan aan de eisen van de opdracht.
 
 Hieronder enkele voorbeeldafbeeldingen van een pick-and-place-opstelling:
 
@@ -159,3 +159,66 @@ Hieronder enkele voorbeeldafbeeldingen van een pick-and-place-opstelling:
 ![image](../images/object_detector_camera.png)
 
 ![image](../images/object_detector_workspace.png)
+
+### Tips voor opdracht 2.1
+
+**Begin klein en bouw stap voor stap uit.**
+Laat eerst één object van één kleur goed oppakken en wegleggen (zoals in `SinglePickAndPlace.py`). Voeg daarna pas een lus, een tweede kleur en de vorm toe. Test na elke stap met de robot.
+
+**Maak van het oppakken en wegleggen een functie.**
+Zet de stappen foto, detectie, omrekenen, pakken en wegleggen in één functie, bijvoorbeeld:
+
+```python
+def sorteer_een_object(robot, camera, workspace, kleur, vorm, bakje):
+    """Pakt één object van deze kleur en vorm en legt het in het bakje.
+    Geeft False terug als er geen object (meer) gevonden is."""
+    ...
+```
+
+Je hoofdprogramma wordt dan een paar lussen die deze functie aanroepen. Zie `sort_one()` in `MultiplePickAndPlace.py` als voorbeeld.
+
+**Maak na elk opgepakt object een nieuwe foto.**
+Na het oppakken is de situatie op het werkvlak veranderd, en een object kan zijn verschoven. Hergebruik dus geen oude foto of oude posities.
+
+**Bedenk een stopconditie.**
+Als de detector geen object meer vindt (`status` is `False`), ben je klaar met die kleur of vorm. Zet er ook een maximum aantal pogingen in, zodat je programma niet eindeloos doorgaat als er iets misgaat.
+
+**Kies een strategie voor kleur en vorm.**
+Er zijn twee handige manieren:
+- Zoek gericht per combinatie, bijvoorbeeld eerst `ColorHSV.RED` met `ObjectType.SQUARE`, dan `ColorHSV.RED` met `ObjectType.CIRCLE`, enzovoort.
+- Zoek per kleur met `ObjectType.ANY`. De detector geeft dan het grootste object van die kleur, en `obj_type` vertelt je of het vierkant of rond is. Kies daarmee het bakje.
+
+Een kubus ziet de camera van bovenaf als vierkant, een cilinder als cirkel.
+
+**Leg de bakjesposities vast in een dictionary.**
+Dan hoef je bij een extra kleur of vorm alleen een regel toe te voegen:
+
+```python
+bakjes = {
+    ("rood", ObjectType.SQUARE): (190.0, -200.0, 150.0),
+    ("rood", ObjectType.CIRCLE): (230.0, -200.0, 150.0),
+    # ...
+}
+```
+
+Bepaal de posities met `print_robot_position.py` en leg de bakjes **buiten** het werkvlak. Anders ziet de camera de weggelegde objecten opnieuw en probeert de robot ze nog een keer te pakken.
+
+**Gebruik je eigen kleurwaarden.**
+De waarden in `ColorHSV` zijn een startpunt. Zet de waarden die je met `hsvFilterFromStream.py` hebt bepaald als constanten bovenin je programma, bijvoorbeeld `MIJN_BLAUW = ([95, 100, 80], [125, 255, 255], False)`, en geef die mee als `obj_color`.
+
+**Test de herkenning eerst zonder de robot te laten bewegen.**
+Maak met `captureImage.py` een paar foto's van het werkvlak met objecten erop. Laat de `ObjectDetector` daarna op die opgeslagen foto's los (`cv2.imread(...)` in plaats van `camera.take_photo()`). Zo kun je kleuren en vormen snel uitproberen, en zie je met de vensters `Work` en `Threshold` wat de detector ziet.
+
+**Controleer de omrekening naar robotcoördinaten.**
+Print de positie die `workspace.to_robot()` teruggeeft voordat de robot beweegt, en vergelijk die met de plek van het object (bijvoorbeeld met `print_robot_position.py`). Met `WorkspaceTestRelativePose.py` zie je welke robotposities bij de hoeken en het midden van het werkvlak horen.
+
+**Werk veilig.**
+Laat de robot eerst op een ruime hoogte boven het object stoppen (maak `APPROACH_HEIGHT` tijdelijk groter) en kijk of de positie klopt voordat je naar beneden gaat. Houd de noodstop binnen bereik.
+
+**Vensters tonen.**
+Gebruik in programma's met de camera `display.show(...)` en `display.wait_key(...)` uit `libraries.vision.display`, niet `cv2.imshow` en `cv2.waitKey`. Zie de README van de vision-bibliotheek.
+
+**Wordt een object niet gevonden?**
+- Kijk in het venster `Threshold` of het object wit is en de achtergrond zwart. Zo niet, pas dan je HSV-waarden aan.
+- Is het object wel wit maar wordt het toch niet gevonden? Contouren kleiner dan 400 pixels in het uitgesneden werkvlak worden genegeerd (`biggest_contours_finder` in `image_functions.py`). Een klein object kan daaronder vallen.
+- Wordt een kubus als cirkel herkend of andersom? Leg het object niet tegen een ander object of tegen de rand van het werkvlak aan; dan smelten de contouren samen.

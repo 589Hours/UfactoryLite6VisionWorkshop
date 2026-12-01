@@ -18,6 +18,18 @@ MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'support',
 # git clone https://github.com/ultralytics/yolov5.git
 # pip install -U -r yolov5/requirements.txt
 
+# Box color per fruit (BGR)
+CLASS_COLORS = {"apple": (0, 0, 255), "banana": (0, 220, 255), "orange": (0, 140, 255)}
+
+
+def draw_label(image, text, x, y, color):
+    """Text with a filled background, so it is readable on any image."""
+    (w, h), baseline = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1)
+    y = max(y, h + baseline)  # keep the label inside the image
+    cv2.rectangle(image, (x, y - h - baseline), (x + w + 4, y), color, cv2.FILLED)
+    cv2.putText(image, text, (x + 2, y - baseline), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1, cv2.LINE_AA)
+
+
 class ObjectDetection:
     """
     Class implements Yolo5 model to make inferences on a videostraem using OpenCV.
@@ -73,21 +85,30 @@ class ObjectDetection:
     def plot_boxes(self, results, frame):
         """
         Takes a frame and its results as input, and plots the bounding boxes and label on to the frame.
+        Per box: color per fruit, center cross, class with confidence above, center and size in pixels below.
         :param results: contains labels and coordinates predicted by model on the given frame.
         :param frame: Frame which has been scored.
         :return: Frame with bounding boxes and labels ploted on it.
         """
         labels, cord = results
-        n = len(labels)
         x_shape, y_shape = frame.shape[1], frame.shape[0]
-        for i in range(n):
+        for i in range(len(labels)):
             row = cord[i]
-            if row[4] >= 0.2:
-                x1, y1, x2, y2 = int(row[0] * x_shape), int(row[1] * y_shape), int(row[2] * x_shape), int(
-                    row[3] * y_shape)
-                bgr = (0, 255, 0)
-                cv2.rectangle(frame, (x1, y1), (x2, y2), bgr, 2)
-                cv2.putText(frame, self.class_to_label(labels[i]), (x1, y1), cv2.FONT_HERSHEY_SIMPLEX, 0.9, bgr, 2)
+            confidence = float(row[4])
+            if confidence < 0.2:
+                continue
+            x0, y0 = int(row[0] * x_shape), int(row[1] * y_shape)
+            x1, y1 = int(row[2] * x_shape), int(row[3] * y_shape)
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            label = self.class_to_label(labels[i])
+            color = CLASS_COLORS.get(label, (0, 255, 0))
+
+            cv2.rectangle(frame, (x0, y0), (x1, y1), color, thickness=2)
+            cv2.drawMarker(frame, (int(cx), int(cy)), color, markerType=cv2.MARKER_CROSS, markerSize=12, thickness=2)
+
+            # Above the box: class and confidence, below the box: center and size in pixels
+            draw_label(frame, f"{label} {confidence * 100:.0f}%", x0, y0 - 2, color)
+            draw_label(frame, f"({cx:.0f}, {cy:.0f}) {x1 - x0}x{y1 - y0}px", x0, min(y1 + 16, y_shape - 1), color)
 
         return frame
 

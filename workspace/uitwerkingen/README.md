@@ -8,6 +8,5 @@ python uitwerkingen\<scriptnaam>.py
 
 | Script | Opdracht |
 |--------|----------|
+| `MultiplePickAndPlace.py` | Opdracht 2.1: Sorteert objecten van het werkvlak in bakjes links van het werkvlak. Welke kleuren en vormen worden gesorteerd staat bovenin het script in `COLORS` en `SHAPES`; standaard rood en blauw, per kleur eerst vierkant en dan de rest (4 bakjes, hart-op-hart 40 mm). Per object maakt de robot een foto, pakt het object met de gripper en legt het in het bijbehorende bakje. Dit herhaalt zich tot er geen object van die kleur en vorm meer ligt (maximaal 10 per combinatie). De bakjespositie staat bovenin het script: `BIN_FIRST_X`, `BIN_Y`, `BIN_Z` en `BIN_PITCH`. Pas deze aan naar jouw opstelling en kalibreer eerst het werkvlak. |
 | `opdracht3_FruitPickAndPlace.py` | Opdracht 3.2 en 3.3: fruit herkennen met de `FruitDetector` en met de vacuümgripper oppakken. Voor 3.2 zet je `TARGET_FRUIT` op een soort (bijvoorbeeld `"apple"`) en `MAX_PICKS = 1`; voor 3.3 `TARGET_FRUIT = None`. Controleer `FRUIT_HEIGHT`, `CAMERA_HEIGHT` en `BINS` voor je opstelling. |
-
-> Voor opdracht 2.1 is `examples\MultiplePickAndPlace.py` een volledige uitwerking.

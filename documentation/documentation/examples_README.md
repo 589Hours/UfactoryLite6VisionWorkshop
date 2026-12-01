@@ -53,10 +53,6 @@ Zoals `markerTest.py`, maar op de foto wordt een object gezocht met `ObjectDetec
 
 Zoekt een object op het werkvlak (kleur en vorm via `OBJECT_COLOR` en `OBJECT_TYPE` bovenin het script), rekent de positie om met de kalibratie uit `workspace.json` en pakt het object met de gripper op. Daarna wordt het object naar een vaste positie in robotcoördinaten verplaatst. Kalibreer eerst het werkvlak en pas zo nodig de objecthoogte en plaatspositie in het script aan. Na afloop druk je op een toets in een beeldvenster om af te sluiten.
 
-### `MultiplePickAndPlace.py`
-
-Sorteert objecten van het werkvlak in bakjes links van het werkvlak. Welke kleuren en vormen worden gesorteerd staat bovenin het script in `COLORS` en `SHAPES`; standaard rood en blauw, per kleur eerst vierkant en dan de rest (4 bakjes, hart-op-hart 40 mm). Per object maakt de robot een foto, pakt het object met de gripper en legt het in het bijbehorende bakje. Dit herhaalt zich tot er geen object van die kleur en vorm meer ligt (maximaal 10 per combinatie). De bakjespositie staat bovenin het script: `BIN_FIRST_X`, `BIN_Y`, `BIN_Z` en `BIN_PITCH`. Pas deze aan naar jouw opstelling en kalibreer eerst het werkvlak.
-
 ### `FruitDetectorTest.py`
 
 Test de fruitherkenning van opdracht 3. De robot gaat naar de observatiepositie en via een menu kun je een foto nemen (`p`). Het programma toont de gevonden markers en het fruit met kader, soort en zekerheid (confidence), en print per stuk fruit de positie in het werkvlak en in robotcoördinaten (als `workspace.json` er is). Met `q` gaat de robot terug naar home en stopt het programma. Het modelbestand moet aanwezig zijn, zie `FRUIT_MODEL_FILE` in `config.py`.

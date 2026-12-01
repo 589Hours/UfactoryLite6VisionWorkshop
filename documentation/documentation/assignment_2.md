@@ -128,7 +128,7 @@ Zo bepaal je `GRASP_Z_OFFSET`:
 2. Lees de `z`-waarde af met `print_robot_position.py` (map `workspace/tools`).
 3. `GRASP_Z_OFFSET` = deze `z` min de `z` van het werkvlak op die plek (ongeveer het gemiddelde van de vier `z`-waarden in `workspace.json`).
 
-Een positieve waarde betekent hoger grijpen. Vul dezelfde waarde in bij `SinglePickAndPlace.py` en `MultiplePickAndPlace.py`.
+Een positieve waarde betekent hoger grijpen. Gebruik dezelfde waarde in je eigen programma voor opdracht 2.1.
 
 ## Testen van enkelvoudige Pick and Place
 Met het script `SinglePickAndPlace.py` (map `workspace/examples`, zie ook [examples_README.md](examples_README.md)) test je de enkelvoudige pick-and-place-functionaliteit van de robot. Het script gebruikt de camera en de objectdetector om een object te herkennen, rekent de positie om naar robotcoördinaten met behulp van de eerder gekalibreerde workspace (`workspace.json`), en stuurt vervolgens de robot aan om het object op te pakken en naar de opgegeven locatie te verplaatsen. Zorg ervoor dat de objecten correct zijn gepositioneerd binnen de gekalibreerde workspace voordat je het script uitvoert.
@@ -150,7 +150,7 @@ Maak een programma dat een aantal willekeurige objecten uitsorteert.
 - Kleur: Sorteer de objecten op basis van hun kleur.
 - Vorm: Sorteer de objecten op basis van hun vorm (bijvoorbeeld vierkant of rond, zie de klasse `ObjectType` in `libraries/vision/enums.py`).
 
-Het programma moet de objecten detecteren met behulp van de camera en vervolgens de robot aansturen om de objecten naar de juiste locaties te verplaatsen. Je kunt hiervoor het script `SinglePickAndPlace.py` als basis gebruiken. `MultiplePickAndPlace.py` laat zien hoe je meerdere objecten in bakjes sorteert; pas dat aan aan de eisen van de opdracht.
+Het programma moet de objecten detecteren met behulp van de camera en vervolgens de robot aansturen om de objecten naar de juiste locaties te verplaatsen. Je kunt hiervoor het script `SinglePickAndPlace.py` als basis gebruiken. 
 
 Hieronder enkele voorbeeldafbeeldingen van een pick-and-place-opstelling:
 
@@ -175,7 +175,7 @@ def sorteer_een_object(robot, camera, workspace, kleur, vorm, bakje):
     ...
 ```
 
-Je hoofdprogramma wordt dan een paar lussen die deze functie aanroepen. Zie `sort_one()` in `MultiplePickAndPlace.py` als voorbeeld.
+Je hoofdprogramma wordt dan een paar lussen die deze functie aanroepen.
 
 **Maak na elk opgepakt object een nieuwe foto.**
 Na het oppakken is de situatie op het werkvlak veranderd, en een object kan zijn verschoven. Hergebruik dus geen oude foto of oude posities.

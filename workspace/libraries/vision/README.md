@@ -6,6 +6,7 @@ Functies en klassen voor camerabeeld, markerdetectie, objectherkenning en het om
 from libraries.vision.usbCamera import usbCamera, camera_from_config
 from libraries.vision.markers_detection import extract_img_markers, draw_markers
 from libraries.vision.ObjectDetector import ObjectDetector
+from libraries.vision.FruitDetector import FruitDetector
 from libraries.vision.Workspace import Workspace
 from libraries.vision.enums import *
 from libraries.vision import display
@@ -19,6 +20,7 @@ Overzicht van de bestanden:
 | [display.py](./display.py) | Vensters tonen vanuit één thread (vervangt `cv2.imshow`/`cv2.waitKey`) |
 | [markers_detection.py](./markers_detection.py) | Herkennen van de vier werkvlakmarkers |
 | [ObjectDetector.py](./ObjectDetector.py) | Objecten zoeken op kleur en vorm |
+| [FruitDetector.py](./FruitDetector.py) | Fruit herkennen met een neuraal netwerk (YOLOv5, opdracht 3) |
 | [Workspace.py](./Workspace.py) | Werkvlak: relatieve beeldpositie naar robotpositie |
 | [image_functions.py](./image_functions.py) | Beeldbewerking, contouren, weergave |
 | [CalibrationObject.py](./CalibrationObject.py) | Cameraparameters (intrinsics) |
@@ -91,6 +93,8 @@ Zoekt de vier cirkelvormige markers in de hoeken van het werkvlak. De markers wo
 | Functie | Beschrijving |
 |---------|--------------|
 | `extract_img_markers(img, workspace_ratio=1.0)` | Snijdt het werkvlak uit het beeld en rechtt het (perspectief). Geeft `(gelukt, afbeelding)` terug |
+| `find_workspace_markers(img, workspace_ratio=1.0)` | Zoekt de vier markers en geeft ze gesorteerd (1 t/m 4) terug, of `None` |
+| `get_workspace_transform(img, workspace_ratio=1.0)` | Geeft `(matrix, (breedte, hoogte))`: de perspectieftransformatie van camerapixels naar pixels van het uitgesneden werkvlak, of `(None, None)`. Gebruik met `cv2.perspectiveTransform` |
 | `draw_markers(img, workspace_ratio=1.0)` | Tekent de gevonden markers met nummer in een kopie van het beeld. Geeft `(gelukt, afbeelding)` terug |
 | `extract_sub_img(img, list_corners, ratio_w_h=1.0)` | Perspectieftransformatie van vier hoekpunten naar een rechthoekig beeld (korte zijde 400 pixels) |
 | `find_markers_from_img_thresh(img_thresh, ...)` | Zoekt markerkandidaten in een zwart-wit beeld |
@@ -130,6 +134,37 @@ status, pose, obj_type, obj_color, im_draw = detector.extract_object_with_hsv(im
 ```
 
 > `extract_object_with_hsv` toont ook de vensters `Work` (uitgesneden werkvlak) en `Threshold` (kleurfilter). Zet `SHOW_DETECTOR_WINDOWS = False` in `config.py` om ze uit te zetten.
+
+---
+
+## FruitDetector.py
+
+Herkent fruit met het YOLOv5-model `simplefruits` (klassen `apple`, `banana` en `orange`). Het model draait als ONNX-bestand met OpenCV (`cv2.dnn`), dus PyTorch is niet nodig. Het modelbestand staat niet in git; het pad staat in `FRUIT_MODEL_FILE` in `config.py`.
+
+### `FruitDetector(model_file=None, conf_threshold=0.5, nms_threshold=0.45, input_size=416)`
+
+| Methode | Beschrijving |
+|---------|--------------|
+| `detect(img)` | Zoekt fruit in een camerabeeld. Geeft een lijst `Detection` terug, de zekerste eerst |
+| `detect_in_workspace(img, workspace_ratio=1.0)` | Zoekt ook de markers en geeft `(markers_gevonden, detecties)` terug. Alleen fruit binnen het werkvlak; elke detectie heeft dan een `workspace_pos` |
+
+Een `Detection` heeft de velden `label` (`"apple"`, `"banana"` of `"orange"`), `confidence` (0 tot 1), `box` (`x1, y1, x2, y2` in camerapixels), `center` (`x, y` in camerapixels) en `workspace_pos` (`x_rel, y_rel`, direct te gebruiken in `Workspace.to_robot(*detectie.workspace_pos)`).
+
+| Functie | Beschrijving |
+|---------|--------------|
+| `draw_detections(img, detections)` | Kopie van het beeld met een kader en label per detectie |
+| `image_to_workspace(point, matrix, size)` | Rekent een punt in het camerabeeld om naar een relatieve werkvlakpositie, met de uitkomst van `get_workspace_transform` |
+
+```python
+from libraries.vision.FruitDetector import FruitDetector, draw_detections
+
+detector = FruitDetector(conf_threshold=0.6)
+found, detections = detector.detect_in_workspace(image)
+for d in detections:
+    print(d)                                   # bijvoorbeeld: apple 0.87 center=(312, 240) workspace=(0.512, 0.433)
+    x, y, z = workspace.to_robot(*d.workspace_pos)
+display.show("Fruit", draw_detections(image, detections))
+```
 
 ---
 

@@ -111,3 +111,22 @@ def gripper_close(robot, wait=True):
 def gripper_stop(robot):
     """Switch off the gripper motor (the gripper keeps its position)."""
     robot.stop_lite6_gripper()
+
+
+# -- Lite 6 vacuum gripper (zuignap)
+# The vacuum gripper is controlled in the same way as the clamp gripper: the same signal that
+# closes the clamp gripper switches the suction on, so GRIPPER_INVERTED also applies here.
+
+def vacuum_on(robot, wait=True):
+    """Switch the suction on (grab the object). Same signal as gripper_close()."""
+    gripper_close(robot, wait)
+
+
+def vacuum_off(robot, wait=True):
+    """Switch the suction off (release the object). Same signal as gripper_open()."""
+    gripper_open(robot, wait)
+
+
+def vacuum_stop(robot):
+    """Switch off the vacuum gripper output at the end of a program. Same as gripper_stop()."""
+    gripper_stop(robot)

@@ -21,6 +21,7 @@ Workshop Vision Driven Robotics
    documentation/setup.md
    documentation/assignment_1.md
    documentation/assignment_2.md
+   documentation/assignment_3.md
    documentation/examples_README.md
    documentation/tools_README.md
    documentation/xarm_support_README.md

@@ -20,6 +20,11 @@ ROBOT_IP = '192.168.1.193'  # Vervang door het IP-adres van jouw robot (zie stic
 GRIPPER_INVERTED = True
 GRIPPER_TIME = 1.0          # seconden wachten tot de gripper open of dicht is
 
+# -- Fruitherkenning (opdracht 3)
+# YOLOv5-model "simplefruits" (appel, banaan, sinaasappel) als ONNX-bestand. Het bestand staat niet in git;
+# je begeleider geeft het je. Zet het op deze plek of pas het pad aan.
+FRUIT_MODEL_FILE = os.path.join(WORKSPACE_DIR, 'examples', 'support', 'SimpleFruitsv1iyolov5pytorch-simplified.onnx')
+
 # -- Camera
 CAMERA_INDEX = 0            # 0 = eerste USB-camera; probeer 1 of 2 als het beeld niet klopt
 CAMERA_BRIGHTNESS = 1.5     # 1.0 = ongewijzigd

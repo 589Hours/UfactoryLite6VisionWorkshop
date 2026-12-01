@@ -6,12 +6,12 @@ from .debug import show_marker_window, marker_log
 IM_EXTRACT_SMALL_SIDE_PIXELS = 400
 
 
-def extract_img_markers(img, workspace_ratio=1.0):
+def find_workspace_markers(img, workspace_ratio=1.0):
     """
-    Extract working area from an image thanks to 4 Niryo's markers
-    :param img: OpenCV image which contain 4 Niryo's markers
+    Find the 4 workspace markers in a camera image and sort them (1 = upper left, then clockwise)
+    :param img: OpenCV image which contains the 4 markers
     :param workspace_ratio: Ratio between the width and the height of the area represented by the markers
-    :return: extracted and warped working area image
+    :return: list of 4 Marker objects, or None when the markers are not found
     """
     marker_log("Original Image Shape:", img.shape)
 
@@ -26,19 +26,60 @@ def extract_img_markers(img, workspace_ratio=1.0):
     list_good_candidates = find_markers_from_img_thresh(img_thresh)
 
     if not list_good_candidates or len(list_good_candidates) > 6:
-        return False, None
+        return None
 
     if len(list_good_candidates) == 4:
-        list_good_candidates = sort_markers_detection(list_good_candidates)
-    else:
-        list_good_candidates = complicated_sort_markers(list_good_candidates, workspace_ratio=workspace_ratio)
-        if list_good_candidates is None:
-            return False, None
+        return sort_markers_detection(list_good_candidates)
+    return complicated_sort_markers(list_good_candidates, workspace_ratio=workspace_ratio)
 
-    im_cut = extract_sub_img(img, list_good_candidates, ratio_w_h=workspace_ratio)
-    return True, im_cut
 
-    #return image_marker
+def extract_img_markers(img, workspace_ratio=1.0):
+    """
+    Extract working area from an image thanks to 4 Niryo's markers
+    :param img: OpenCV image which contain 4 Niryo's markers
+    :param workspace_ratio: Ratio between the width and the height of the area represented by the markers
+    :return: (True, extracted and warped working area image) or (False, None)
+    """
+    markers = find_workspace_markers(img, workspace_ratio)
+    if markers is None:
+        return False, None
+    return True, extract_sub_img(img, markers, ratio_w_h=workspace_ratio)
+
+
+def get_workspace_transform(img, workspace_ratio=1.0):
+    """
+    Perspective transformation from camera pixels to pixels of the extracted workspace image
+    (the image that extract_img_markers returns). Use it with cv2.perspectiveTransform to convert
+    a point in the camera image to a position in the workspace.
+    :param img: OpenCV image which contains the 4 markers
+    :param workspace_ratio: Ratio between the width and the height of the area represented by the markers
+    :return: (3x3 matrix, (width, height) of the workspace image), or (None, None) when the markers are not found
+    """
+    markers = find_workspace_markers(img, workspace_ratio)
+    if markers is None:
+        return None, None
+    return transform_from_corners(markers, workspace_ratio)
+
+
+def workspace_image_size(ratio_w_h=1.0):
+    """Width and height in pixels of the extracted workspace image"""
+    if ratio_w_h >= 1.0:
+        return int(round(ratio_w_h * IM_EXTRACT_SMALL_SIDE_PIXELS)), IM_EXTRACT_SMALL_SIDE_PIXELS
+    return IM_EXTRACT_SMALL_SIDE_PIXELS, int(round(IM_EXTRACT_SMALL_SIDE_PIXELS / ratio_w_h))
+
+
+def transform_from_corners(list_corners, ratio_w_h=1.0):
+    """
+    Perspective matrix that maps the 4 sorted markers to the corners of the workspace image
+    :return: (3x3 matrix, (width, height))
+    """
+    target_w_area, target_h_area = workspace_image_size(ratio_w_h)
+    points_grid = np.array([marker.get_center() for marker in list_corners], dtype=np.float32)
+    final_pts = np.array(
+        [[0, 0], [target_w_area - 1, 0],
+         [target_w_area - 1, target_h_area - 1], [0, target_h_area - 1]],
+        dtype=np.float32)
+    return cv2.getPerspectiveTransform(points_grid, final_pts), (target_w_area, target_h_area)
 
 
 def extract_sub_img(img, list_corners, ratio_w_h=1.0):
@@ -51,29 +92,8 @@ def extract_sub_img(img, list_corners, ratio_w_h=1.0):
     """
     if list_corners is None or len(list_corners) != 4:
         return None
-
-    if ratio_w_h >= 1.0:
-        target_w_area = int(round(ratio_w_h * IM_EXTRACT_SMALL_SIDE_PIXELS))
-        target_h_area = IM_EXTRACT_SMALL_SIDE_PIXELS
-    else:
-        ratio_w_h = 1.0 / ratio_w_h
-        target_h_area = int(round(ratio_w_h * IM_EXTRACT_SMALL_SIDE_PIXELS))
-        target_w_area = IM_EXTRACT_SMALL_SIDE_PIXELS
-
-    points_grid = []
-
-    for marker in list_corners:
-        points_grid.append(marker.get_center())
-    points_grid = np.array(points_grid, dtype=np.float32)
-    final_pts = np.array(
-        [[0, 0], [target_w_area - 1, 0],
-         [target_w_area - 1, target_h_area - 1], [0, target_h_area - 1]],
-        dtype=np.float32)
-    transfo_matrix = cv2.getPerspectiveTransform(points_grid, final_pts)
-    # print transfo_matrix
-    # print np.linalg.det(transfo_matrix)
-    area_im = cv2.warpPerspective(img, transfo_matrix, (target_w_area, target_h_area))
-    return area_im
+    transfo_matrix, size = transform_from_corners(list_corners, ratio_w_h)
+    return cv2.warpPerspective(img, transfo_matrix, size)
 
 
 def draw_markers(img, workspace_ratio=1.0):

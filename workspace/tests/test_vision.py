@@ -151,6 +151,47 @@ class TestTransformFunctions(unittest.TestCase):
             self.assertAlmostEqual(result, expected)
 
 
+class TestFruitDetector(unittest.TestCase):
+    def test_decode_maps_back_to_camera_pixels(self):
+        from libraries.vision.FruitDetector import decode_yolov5, letterbox
+        img = np.zeros((480, 640, 3), np.uint8)
+        _, scale, pad = letterbox(img, 416)
+        # One strong "banana" at camera pixel (320, 240), 100x50 pixels, plus a weak box that must be dropped
+        cx, cy = 320 * scale + pad[0], 240 * scale + pad[1]
+        output = np.array([[cx, cy, 100 * scale, 50 * scale, 0.9, 0.1, 0.95, 0.1],
+                           [100.0, 100.0, 20.0, 20.0, 0.2, 0.9, 0.1, 0.1]], np.float32)
+        detections = decode_yolov5(output, scale, pad, conf_threshold=0.5)
+        self.assertEqual(len(detections), 1)
+        d = detections[0]
+        self.assertEqual(d.label, "banana")
+        self.assertAlmostEqual(d.center[0], 320, delta=0.5)
+        self.assertAlmostEqual(d.center[1], 240, delta=0.5)
+        self.assertAlmostEqual(d.box[2] - d.box[0], 100, delta=0.5)
+
+    def test_marker_centers_map_to_workspace_corners(self):
+        from libraries.vision.FruitDetector import image_to_workspace
+        from libraries.vision.markers_detection import find_workspace_markers, get_workspace_transform
+        for name in TEST_IMAGES:
+            with self.subTest(image=name):
+                img = load_image(name)
+                matrix, size = get_workspace_transform(img)
+                self.assertIsNotNone(matrix)
+                markers = find_workspace_markers(img)
+                expected = [(0, 0), (0, 1), (1, 1), (1, 0)]  # marker 1..4 as (x_rel, y_rel)
+                for marker, (x_exp, y_exp) in zip(markers, expected):
+                    x_rel, y_rel = image_to_workspace(marker.get_center(), matrix, size)
+                    self.assertAlmostEqual(x_rel, x_exp, delta=0.01)
+                    self.assertAlmostEqual(y_rel, y_exp, delta=0.01)
+
+    def test_model_runs(self):
+        import config
+        if not os.path.isfile(config.FRUIT_MODEL_FILE):
+            self.skipTest("fruit model not present (not in git)")
+        from libraries.vision.FruitDetector import FruitDetector
+        detections = FruitDetector().detect(load_image(TEST_IMAGES[0]))
+        self.assertIsInstance(detections, list)
+
+
 class TestWorkspace(unittest.TestCase):
     def make_workspace(self):
         workspace = Workspace()

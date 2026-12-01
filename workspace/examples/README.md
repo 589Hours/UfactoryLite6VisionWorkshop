@@ -57,6 +57,10 @@ Zoekt een object op het werkvlak (kleur en vorm via `OBJECT_COLOR` en `OBJECT_TY
 
 Sorteert objecten van het werkvlak in bakjes links van het werkvlak. Welke kleuren en vormen worden gesorteerd staat bovenin het script in `COLORS` en `SHAPES`; standaard rood en blauw, per kleur eerst vierkant en dan de rest (4 bakjes, hart-op-hart 40 mm). Per object maakt de robot een foto, pakt het object met de gripper en legt het in het bijbehorende bakje. Dit herhaalt zich tot er geen object van die kleur en vorm meer ligt (maximaal 10 per combinatie). De bakjespositie staat bovenin het script: `BIN_FIRST_X`, `BIN_Y`, `BIN_Z` en `BIN_PITCH`. Pas deze aan naar jouw opstelling en kalibreer eerst het werkvlak.
 
+### `FruitDetectorTest.py`
+
+Test de fruitherkenning van opdracht 3. De robot gaat naar de observatiepositie en via een menu kun je een foto nemen (`p`). Het programma toont de gevonden markers en het fruit met kader, soort en zekerheid (confidence), en print per stuk fruit de positie in het werkvlak en in robotcoördinaten (als `workspace.json` er is). Met `q` gaat de robot terug naar home en stopt het programma. Het modelbestand moet aanwezig zijn, zie `FRUIT_MODEL_FILE` in `config.py`.
+
 ### `SimpleFruits.py`, `SimpleFruitsRoboflow.py`
 
 Fruitherkenning met een model van Roboflow (`simplefruits`) op het livebeeld van de camera. `SimpleFruits.py` stuurt elk beeld naar de Roboflow-webservice en toont het resultaat; `SimpleFruitsRoboflow.py` tekent de gevonden objecten zelf in het beeld. Stoppen kan met een willekeurige toets (met het beeldvenster actief) of door op het kruisje van een venster te klikken. Beide scripts zijn nog niet getest.
@@ -84,4 +88,4 @@ Uitleg-voorbeeld met `pytransform3d` en `ikpy`: transformaties tussen wereld, vo
 | Bestand | Beschrijving |
 |---------|--------------|
 | `cam_intrinsics.yaml` | Cameraparameters (intrinsics); dezelfde waarden staan in `workspace\camera_intrinsics.json`, dat wordt gebruikt voor lenscorrectie (`UNDISTORT` in `config.py`) |
-| `support\` | Plaats hier het getrainde YOLOv5-model (`.pt` en `.onnx`) voor de fruitherkenning; deze bestanden staan niet in git |
+| `support\` | Plaats hier het getrainde YOLOv5-model (`.pt` en `.onnx`) voor de fruitherkenning; deze bestanden staan niet in git. `FruitDetectorTest.py` en opdracht 3 gebruiken het `.onnx`-bestand |

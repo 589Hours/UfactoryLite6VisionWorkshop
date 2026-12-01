@@ -62,6 +62,16 @@ De zes gewrichtshoeken in graden.
 
 De instellingen staan in `workspace\config.py`. Met `GRIPPER_INVERTED = True` (standaard) wordt voor openen `close_lite6_gripper()` en voor sluiten `open_lite6_gripper()` van de SDK aangeroepen, zoals de pick-and-place voorbeelden altijd al deden. Gaat de gripper bij `gripper_open` juist dicht, zet dan `GRIPPER_INVERTED = False`.
 
+## Vacuümgripper (Lite 6 zuignap)
+
+De vacuümgripper wordt op dezelfde manier aangestuurd als de klemgripper: het signaal dat de klemgripper sluit, zet de zuiging aan. Daarom gelden `GRIPPER_INVERTED` en `GRIPPER_TIME` uit `config.py` ook hier.
+
+| Functie | Beschrijving |
+|---------|--------------|
+| `vacuum_on(robot)` | Zuiging aan (object vastpakken); hetzelfde signaal als `gripper_close` |
+| `vacuum_off(robot)` | Zuiging uit (object loslaten); hetzelfde signaal als `gripper_open` |
+| `vacuum_stop(robot)` | Zet de uitgang uit aan het einde van een programma; hetzelfde als `gripper_stop` |
+
 ## Vooraf gedefinieerde posities
 
 | Naam | Type | Waarde |

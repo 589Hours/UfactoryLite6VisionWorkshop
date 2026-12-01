@@ -7,6 +7,9 @@ import cv2
 #import pafy
 import time
 import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # allow running this file directly
+import config  # camera index: CAMERA_INDEX in workspace/config.py
 
 MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'support', 'SimpleFruitsv1iyolov5pytorch.pt')
 
@@ -93,7 +96,7 @@ class ObjectDetection:
         and write the output into a new file.
         :return: void
         """
-        cap = cv2.VideoCapture(0)
+        cap = cv2.VideoCapture(config.CAMERA_INDEX)
 
         while cap.isOpened():
 

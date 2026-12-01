@@ -18,6 +18,10 @@ from roboflow import Roboflow
 # print(model.predict("URL_OF_YOUR_IMAGE", hosted=True, confidence=40, overlap=30).json())
 
 # load config
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # allow running this file directly
+import config  # camera index: CAMERA_INDEX in workspace/config.py
 import cv2 as cv
 import base64
 import numpy as np
@@ -38,11 +42,11 @@ upload_url = "".join([
 
 print(upload_url)
 
-video = cv.VideoCapture(0)
+video = cv.VideoCapture(config.CAMERA_INDEX)
 
 # Check if camera opened successfully
 if not video.isOpened():
-    raise SystemExit("Cannot open camera with index 0")
+    raise SystemExit(f"Cannot open camera with index {config.CAMERA_INDEX} (see CAMERA_INDEX in config.py)")
 print("successfully opening video stream or file")
 
 

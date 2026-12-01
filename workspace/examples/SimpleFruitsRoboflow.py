@@ -3,6 +3,10 @@ Not tested yet
 '''
 
 
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # allow running this file directly
+import config  # camera index: CAMERA_INDEX in workspace/config.py
 from roboflow import Roboflow
 import cv2
 
@@ -11,7 +15,7 @@ project = rf.workspace().project("simplefruits")
 model = project.version(1).model
 
 
-camera_index = 0
+camera_index = config.CAMERA_INDEX
 
 # define a video capture object
 vid = cv2.VideoCapture(camera_index)

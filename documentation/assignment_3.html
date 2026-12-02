@@ -1,0 +1,270 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="nl" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opdracht 3: Part Picking met AI &mdash; Workshop Vision Driven Robotics 0.1 documentatie</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=a57088fb"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script src="../_static/translations.js?v=e4d38c6a"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Zoeken" href="../search.html" />
+    <link rel="next" title="Voorbeelden" href="examples_README.html" />
+    <link rel="prev" title="Opdracht 2: Part picking and placing with vision" href="assignment_2.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Workshop Vision Driven Robotics
+              <img src="../_static/avans-hogeschool-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Zoek in documentatie" aria-label="Zoek in documentatie" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigatiemenu">
+              <p class="caption" role="heading"><span class="caption-text">Inhoudsopgave:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Inleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="install.html">Installatie van de software</a></li>
+<li class="toctree-l1"><a class="reference internal" href="setup.html">Aansluiten van de uFactory Lite6 robot op de development-computer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment_1.html">Opdracht 1: Part picking and placing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment_2.html">Opdracht 2: Part picking and placing with vision</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Opdracht 3: Part Picking met AI</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#achtergrond-fruit-herkennen-met-yolo">Achtergrond: fruit herkennen met YOLO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#voorbereidingen">Voorbereidingen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#vacuumgripper-monteren">Vacuümgripper monteren</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#modelbestand">Modelbestand</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#werkvlak-kalibreren-met-de-zuignap">Werkvlak kalibreren met de zuignap</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#opdracht-3-1-fruitherkenning-testen">Opdracht 3.1: Fruitherkenning testen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#opdracht-3-2-een-stuk-fruit-oppakken">Opdracht 3.2: Eén stuk fruit oppakken</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#opdracht-3-3-extra-fruit-sorteren">Opdracht 3.3 (extra): Fruit sorteren</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#tips">Tips</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="examples_README.html">Voorbeelden</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tools_README.html">Tools</a></li>
+<li class="toctree-l1"><a class="reference internal" href="xarm_support_README.html">xarm_support-bibliotheek</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vision_README.html">Vision-bibliotheek</a></li>
+<li class="toctree-l1"><a class="reference internal" href="xarm_api.html">xArm API Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="teacher_manual.html">Docentenhandleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">Veelgestelde vragen</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Navigatiemenu voor mobiel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Workshop Vision Driven Robotics</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Paginanavigatie">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Opdracht 3: Part Picking met AI</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/documentation/assignment_3.md.txt" rel="nofollow"> Bekijk paginabron</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="opdracht-3-part-picking-met-ai">
+<h1>Opdracht 3: Part Picking met AI<a class="headerlink" href="#opdracht-3-part-picking-met-ai" title="Link to this heading"></a></h1>
+<p>In opdracht 2 herkende je objecten met regels die je zelf instelde: een kleurfilter (HSV) en het aantal hoeken van een contour. Dat werkt goed voor kubussen en cilinders met een duidelijke kleur, maar niet voor voorwerpen met wisselende vormen en kleuren, zoals fruit. In deze opdracht gebruik je daarom kunstmatige intelligentie (AI): een neuraal netwerk dat getraind is om fruit te herkennen. Daarna pak je een stuk fruit op met een <strong>vacuümgripper</strong> (zuignap).</p>
+<div class="admonition important">
+<p class="admonition-title">Belangrijk</p>
+<p>Voordat je aan deze opdracht begint, moet opdracht 2 af zijn: de camera is gemonteerd, de markers worden herkend en je weet hoe <code class="docutils literal notranslate"><span class="pre">SinglePickAndPlace.py</span></code> werkt.</p>
+</div>
+<section id="achtergrond-fruit-herkennen-met-yolo">
+<h2>Achtergrond: fruit herkennen met YOLO<a class="headerlink" href="#achtergrond-fruit-herkennen-met-yolo" title="Link to this heading"></a></h2>
+<p>Het model heet <strong>simplefruits</strong>. Het is een YOLOv5-netwerk (“You Only Look Once”) dat getraind is op een dataset met foto’s van drie soorten fruit:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Klasse</p></th>
+<th class="head"><p>Fruit</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">apple</span></code></p></td>
+<td><p>appel</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">banana</span></code></p></td>
+<td><p>banaan</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">orange</span></code></p></td>
+<td><p>sinaasappel</p></td>
+</tr>
+</tbody>
+</table>
+<p>Het netwerk krijgt een camerabeeld (geschaald naar 416 x 416 pixels) en geeft voor elk gevonden stuk fruit terug:</p>
+<ul class="simple">
+<li><p>een <strong>kader</strong> (bounding box) om het fruit;</p></li>
+<li><p>de <strong>klasse</strong>: welke soort fruit het is;</p></li>
+<li><p>de <strong>zekerheid</strong> (confidence): een getal tussen 0 en 1 dat aangeeft hoe zeker het netwerk is.</p></li>
+</ul>
+<p>Het netwerk vindt vaak meerdere, overlappende kaders voor hetzelfde stuk fruit. Die worden samengevoegd met <em>non-maximum suppression</em> (NMS): van overlappende kaders blijft alleen het zekerste over.</p>
+<p>Je hoeft dit niet zelf te programmeren. De klasse <code class="docutils literal notranslate"><span class="pre">FruitDetector</span></code> in <code class="docutils literal notranslate"><span class="pre">libraries/vision/FruitDetector.py</span></code> doet het voor je, zie de <a class="reference internal" href="vision_README.html"><span class="std std-doc">README van de vision-bibliotheek</span></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">libraries.vision.FruitDetector</span><span class="w"> </span><span class="kn">import</span> <span class="n">FruitDetector</span><span class="p">,</span> <span class="n">draw_detections</span>
+
+<span class="n">detector</span> <span class="o">=</span> <span class="n">FruitDetector</span><span class="p">(</span><span class="n">conf_threshold</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">found</span><span class="p">,</span> <span class="n">detections</span> <span class="o">=</span> <span class="n">detector</span><span class="o">.</span><span class="n">detect_in_workspace</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>   <span class="c1"># found: zijn de markers gevonden?</span>
+<span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">detections</span><span class="p">:</span>                                       <span class="c1"># zekerste eerst</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">label</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">confidence</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">workspace_pos</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">d.workspace_pos</span></code> is de positie van het midden van het kader in het werkvlak, op dezelfde manier als bij de <code class="docutils literal notranslate"><span class="pre">ObjectDetector</span></code>. Met <code class="docutils literal notranslate"><span class="pre">workspace.to_robot(*d.workspace_pos)</span></code> reken je die om naar robotcoördinaten.</p>
+<div class="admonition note">
+<p class="admonition-title">Notitie</p>
+<p>Een neuraal netwerk herkent alleen wat het heeft geleerd. Het kent alleen appels, bananen en sinaasappels, en het kan zich vergissen. Een rood blokje of een bal kan ook als appel worden gezien. Daarom is de zekerheid belangrijk.</p>
+</div>
+</section>
+<section id="voorbereidingen">
+<h2>Voorbereidingen<a class="headerlink" href="#voorbereidingen" title="Link to this heading"></a></h2>
+<section id="vacuumgripper-monteren">
+<h3>Vacuümgripper monteren<a class="headerlink" href="#vacuumgripper-monteren" title="Link to this heading"></a></h3>
+<p>Vervang de klemgripper door de vacuümgripper. De vacuümgripper wordt op dezelfde manier aangestuurd als de klemgripper. In de bibliotheek <code class="docutils literal notranslate"><span class="pre">xarm_support</span></code> zijn daarvoor aparte namen beschikbaar, zodat je programma duidelijk leesbaar blijft:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">libraries.xarm_support.xarm_support</span><span class="w"> </span><span class="kn">import</span> <span class="n">vacuum_on</span><span class="p">,</span> <span class="n">vacuum_off</span><span class="p">,</span> <span class="n">vacuum_stop</span>
+
+<span class="n">vacuum_on</span><span class="p">(</span><span class="n">robot</span><span class="p">)</span>    <span class="c1"># zuigen: object vastpakken (zelfde signaal als gripper_close)</span>
+<span class="n">vacuum_off</span><span class="p">(</span><span class="n">robot</span><span class="p">)</span>   <span class="c1"># loslaten (zelfde signaal als gripper_open)</span>
+<span class="n">vacuum_stop</span><span class="p">(</span><span class="n">robot</span><span class="p">)</span>  <span class="c1"># aan het einde van je programma</span>
+</pre></div>
+</div>
+</section>
+<section id="modelbestand">
+<h3>Modelbestand<a class="headerlink" href="#modelbestand" title="Link to this heading"></a></h3>
+<p>Het model staat niet in de repository, omdat het bestand te groot is. Je begeleider geeft je het bestand <code class="docutils literal notranslate"><span class="pre">SimpleFruitsv1iyolov5pytorch-simplified.onnx</span></code>. Zet het in de map <code class="docutils literal notranslate"><span class="pre">workspace/examples/support</span></code>. Het pad staat in <code class="docutils literal notranslate"><span class="pre">FRUIT_MODEL_FILE</span></code> in <code class="docutils literal notranslate"><span class="pre">workspace/config.py</span></code>.</p>
+</section>
+<section id="werkvlak-kalibreren-met-de-zuignap">
+<h3>Werkvlak kalibreren met de zuignap<a class="headerlink" href="#werkvlak-kalibreren-met-de-zuignap" title="Link to this heading"></a></h3>
+<p>De hoogtes in <code class="docutils literal notranslate"><span class="pre">workspace.json</span></code> horen bij het gereedschap waarmee je hebt gekalibreerd. De zuignap is anders van lengte dan de kalibratietool in de klemgripper. Kalibreer het werkvlak daarom opnieuw met <code class="docutils literal notranslate"><span class="pre">calibrate_workspace.py</span></code>, en wijs de markers nu aan met het midden van de zuignap. Dan geeft <code class="docutils literal notranslate"><span class="pre">workspace.to_robot()</span></code> direct de hoogte waarop de zuignap het papier raakt.</p>
+</section>
+</section>
+<section id="opdracht-3-1-fruitherkenning-testen">
+<h2>Opdracht 3.1: Fruitherkenning testen<a class="headerlink" href="#opdracht-3-1-fruitherkenning-testen" title="Link to this heading"></a></h2>
+<p>Leg een paar stuks fruit op het werkvlak en start <code class="docutils literal notranslate"><span class="pre">FruitDetectorTest.py</span></code> (map <code class="docutils literal notranslate"><span class="pre">workspace/examples</span></code>, zie <a class="reference internal" href="examples_README.html"><span class="std std-doc">examples_README.md</span></a>). Druk op <code class="docutils literal notranslate"><span class="pre">p</span></code> om een foto te maken.</p>
+<p>Onderzoek en noteer:</p>
+<ul class="simple">
+<li><p>Wordt elk stuk fruit gevonden, en als de juiste soort?</p></li>
+<li><p>Hoe hoog is de zekerheid? Verandert die als je het fruit draait of verschuift?</p></li>
+<li><p>Wat gebeurt er als je een kubus of cilinder uit opdracht 2 op het werkvlak legt?</p></li>
+<li><p>Wat gebeurt er als fruit half buiten het werkvlak ligt?</p></li>
+<li><p>Kies op basis hiervan een minimale zekerheid voor je programma.</p></li>
+</ul>
+</section>
+<section id="opdracht-3-2-een-stuk-fruit-oppakken">
+<h2>Opdracht 3.2: Eén stuk fruit oppakken<a class="headerlink" href="#opdracht-3-2-een-stuk-fruit-oppakken" title="Link to this heading"></a></h2>
+<p>Maak een programma dat <strong>één stuk fruit van een gekozen soort</strong> (bijvoorbeeld een appel) herkent, met de vacuümgripper oppakt en in een bakje naast het werkvlak legt. Liggen er meerdere stuks fruit, dan moet het programma toch de juiste soort pakken. Eindig in de home-positie.</p>
+</section>
+<section id="opdracht-3-3-extra-fruit-sorteren">
+<h2>Opdracht 3.3 (extra): Fruit sorteren<a class="headerlink" href="#opdracht-3-3-extra-fruit-sorteren" title="Link to this heading"></a></h2>
+<p>Breid je programma uit zodat al het fruit op het werkvlak wordt opgepakt en per soort in een eigen bakje komt.</p>
+</section>
+<section id="tips">
+<h2>Tips<a class="headerlink" href="#tips" title="Link to this heading"></a></h2>
+<p><strong>Begin met wat je al hebt.</strong>
+Neem <code class="docutils literal notranslate"><span class="pre">SinglePickAndPlace.py</span></code> als basis. Vervang de <code class="docutils literal notranslate"><span class="pre">ObjectDetector</span></code> door de <code class="docutils literal notranslate"><span class="pre">FruitDetector</span></code>, en <code class="docutils literal notranslate"><span class="pre">gripper_open</span></code>/<code class="docutils literal notranslate"><span class="pre">gripper_close</span></code> door <code class="docutils literal notranslate"><span class="pre">vacuum_on</span></code>/<code class="docutils literal notranslate"><span class="pre">vacuum_off</span></code>. De draaiing van de gripper (yaw) is bij een zuignap niet belangrijk.</p>
+<p><strong>Kies de juiste detectie.</strong>
+<code class="docutils literal notranslate"><span class="pre">detect_in_workspace()</span></code> geeft een lijst, met de zekerste detectie eerst. Loop door de lijst en neem de eerste met de gewenste <code class="docutils literal notranslate"><span class="pre">label</span></code> en een zekerheid boven jouw minimum. Is er geen geschikte detectie, laat het programma dan netjes stoppen in plaats van ergens anders te gaan zuigen.</p>
+<p><strong>Bepaal de hoogte van het fruit.</strong>
+<code class="docutils literal notranslate"><span class="pre">workspace.to_robot()</span></code> geeft de hoogte van het papier. De zuignap moet op de <strong>bovenkant</strong> van het fruit komen. Meet de hoogte van jouw fruit (liggend) en zet die in een dictionary:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">FRUIT_HEIGHT</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;apple&quot;</span><span class="p">:</span> <span class="mf">70.0</span><span class="p">,</span> <span class="s2">&quot;banana&quot;</span><span class="p">:</span> <span class="mf">35.0</span><span class="p">,</span> <span class="s2">&quot;orange&quot;</span><span class="p">:</span> <span class="mf">70.0</span><span class="p">}</span>  <span class="c1"># mm, meet je eigen fruit</span>
+<span class="n">z_top</span> <span class="o">=</span> <span class="n">z_papier</span> <span class="o">+</span> <span class="n">FRUIT_HEIGHT</span><span class="p">[</span><span class="n">d</span><span class="o">.</span><span class="n">label</span><span class="p">]</span>
+</pre></div>
+</div>
+<p><strong>Zuig voorzichtig.</strong></p>
+<ul class="simple">
+<li><p>Stop eerst ruim boven het fruit (bijvoorbeeld 40 mm) en controleer of de positie klopt.</p></li>
+<li><p>Zet de zuiging aan en zak het laatste stuk langzaam, bijvoorbeeld <code class="docutils literal notranslate"><span class="pre">robot.set_position(x,</span> <span class="pre">y,</span> <span class="pre">z,</span> <span class="pre">180,</span> <span class="pre">0,</span> <span class="pre">0,</span> <span class="pre">speed=20,</span> <span class="pre">wait=True)</span></code>.</p></li>
+<li><p>Druk een paar millimeter in (iets lager dan de bovenkant), zodat de zuignap goed afsluit.</p></li>
+<li><p>Wacht even voordat je omhoog gaat, zodat het vacuüm kan opbouwen.</p></li>
+<li><p>Zuig op een glad en vlak stuk: bij een appel of sinaasappel bovenop in het midden, bij een banaan in het midden.</p></li>
+</ul>
+<p><strong>Parallax: de camera kijkt schuin naar het fruit.</strong>
+Fruit is hoog vergeleken met de kubussen uit opdracht 2. Ligt het fruit niet recht onder de camera, dan lijkt het verder van het midden te liggen dan het werkelijk is, omdat de camera er schuin op kijkt. Hoe hoger het fruit en hoe verder van het midden, hoe groter de fout (al snel 1 à 2 cm). Merk je dat de robot steeds naar buiten toe mis zuigt, corrigeer dan zo:</p>
+<ul class="simple">
+<li><p>Bepaal het punt recht onder de camera. Als de camera recht naar beneden kijkt, is dat het midden van het camerabeeld. Met <code class="docutils literal notranslate"><span class="pre">get_workspace_transform()</span></code> en <code class="docutils literal notranslate"><span class="pre">image_to_workspace()</span></code> reken je het om naar een werkvlakpositie.</p></li>
+<li><p>Het midden van het kader hoort bij het midden van het fruit, op halve hoogte <code class="docutils literal notranslate"><span class="pre">h</span></code> boven het papier. Is <code class="docutils literal notranslate"><span class="pre">H</span></code> de hoogte van de camera boven het papier, dan ligt het echte punt een factor <code class="docutils literal notranslate"><span class="pre">(1</span> <span class="pre">-</span> <span class="pre">h</span> <span class="pre">/</span> <span class="pre">H)</span></code> dichter bij het punt onder de camera:</p></li>
+</ul>
+<div class="math notranslate nohighlight">
+\[x_{echt} = x_{onder\,camera} + (x_{gemeten} - x_{onder\,camera}) \cdot \left(1 - \frac{h}{H}\right)\]</div>
+<p>en hetzelfde voor <span class="math notranslate nohighlight">\(y\)</span>.</p>
+<p><strong>Test eerst zonder te zuigen.</strong>
+Laat de robot eerst alleen boven het fruit stoppen en kijk of de zuignap er recht boven hangt. Pas daarna de beweging omlaag en het zuigen toe.</p>
+<p><strong>Gebruik een nieuwe foto voor elk stuk fruit</strong> (opdracht 3.3), en leg de bakjes buiten het werkvlak, zodat het netwerk het weggelegde fruit niet opnieuw ziet.</p>
+<p><strong>Vensters tonen.</strong>
+Gebruik <code class="docutils literal notranslate"><span class="pre">display.show(...)</span></code> uit <code class="docutils literal notranslate"><span class="pre">libraries.vision.display</span></code> en <code class="docutils literal notranslate"><span class="pre">draw_detections()</span></code> om te zien wat het netwerk vindt.</p>
+<p><strong>Werk veilig.</strong>
+Houd de noodstop binnen bereik, en zet <code class="docutils literal notranslate"><span class="pre">vacuum_stop(robot)</span></code> aan het einde van je programma (ook als er iets misgaat, bijvoorbeeld in een <code class="docutils literal notranslate"><span class="pre">finally</span></code>-blok).</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Voettekst">
+        <a href="assignment_2.html" class="btn btn-neutral float-left" title="Opdracht 2: Part picking and placing with vision" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Vorige</a>
+        <a href="examples_README.html" class="btn btn-neutral float-right" title="Voorbeelden" accesskey="n" rel="next">Volgende <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Gerard Harkema.</p>
+  </div>
+
+  Gebouwd met <a href="https://www.sphinx-doc.org/">Sphinx</a> met een
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">thema</a>
+    geleverd door <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

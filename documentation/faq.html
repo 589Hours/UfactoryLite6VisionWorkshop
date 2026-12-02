@@ -1,0 +1,168 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="nl" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veelgestelde vragen &mdash; Workshop Vision Driven Robotics 0.1 documentatie</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=a57088fb"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script src="../_static/translations.js?v=e4d38c6a"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Zoeken" href="../search.html" />
+    <link rel="prev" title="Docentenhandleiding" href="teacher_manual.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Workshop Vision Driven Robotics
+              <img src="../_static/avans-hogeschool-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Zoek in documentatie" aria-label="Zoek in documentatie" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigatiemenu">
+              <p class="caption" role="heading"><span class="caption-text">Inhoudsopgave:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Inleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="install.html">Installatie van de software</a></li>
+<li class="toctree-l1"><a class="reference internal" href="setup.html">Aansluiten van de uFactory Lite6 robot op de development-computer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment_1.html">Opdracht 1: Part picking and placing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment_2.html">Opdracht 2: Part picking and placing with vision</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment_3.html">Opdracht 3: Part Picking met AI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples_README.html">Voorbeelden</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tools_README.html">Tools</a></li>
+<li class="toctree-l1"><a class="reference internal" href="xarm_support_README.html">xarm_support-bibliotheek</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vision_README.html">Vision-bibliotheek</a></li>
+<li class="toctree-l1"><a class="reference internal" href="xarm_api.html">xArm API Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="teacher_manual.html">Docentenhandleiding</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Veelgestelde vragen</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#verbinding-met-de-robot">Verbinding met de robot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#camera">Camera</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#markers-en-objectherkenning">Markers en objectherkenning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#kalibratie-en-pick-and-place">Kalibratie en pick-and-place</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Navigatiemenu voor mobiel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Workshop Vision Driven Robotics</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Paginanavigatie">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Veelgestelde vragen</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/documentation/faq.md.txt" rel="nofollow"> Bekijk paginabron</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="veelgestelde-vragen">
+<h1>Veelgestelde vragen<a class="headerlink" href="#veelgestelde-vragen" title="Link to this heading"></a></h1>
+<section id="verbinding-met-de-robot">
+<h2>Verbinding met de robot<a class="headerlink" href="#verbinding-met-de-robot" title="Link to this heading"></a></h2>
+<p><strong>Mijn programma blijft hangen of geeft een time-out bij <code class="docutils literal notranslate"><span class="pre">robot.connect()</span></code>.</strong>
+Controleer het IP-adres in <code class="docutils literal notranslate"><span class="pre">workspace/config.py</span></code> (<code class="docutils literal notranslate"><span class="pre">ROBOT_IP</span></code>) en of je de webinterface <code class="docutils literal notranslate"><span class="pre">&lt;robot-ip&gt;:18333</span></code> in de browser kunt openen. Lukt dat niet, controleer dan het IP-adres van je laptop (subnet <code class="docutils literal notranslate"><span class="pre">192.168.1.x</span></code>, zie <a class="reference internal" href="setup.html"><span class="std std-doc">setup</span></a>) en zet de netwerkverbinding even uit en aan.</p>
+<p><strong>De robot beweegt niet en het programma print <code class="docutils literal notranslate"><span class="pre">Move</span> <span class="pre">failed,</span> <span class="pre">code:</span> <span class="pre">...</span></code>.</strong>
+De robot staat in een foutstatus of de positie is niet bereikbaar. Kijk in de webinterface welke fout er is, en zoek de code op in de <a class="reference external" href="https://github.com/xArm-Developer/xArm-Python-SDK/blob/master/doc/api/xarm_api_code.md">xArm API-codes</a>. Begin een programma altijd met een beweging naar <code class="docutils literal notranslate"><span class="pre">home_joint_angles</span></code>.</p>
+<p><strong>De robot is met de hand te bewegen en reageert niet op mijn programma.</strong>
+De robot staat nog in mode 2 (handmatig verplaatsen), bijvoorbeeld na <code class="docutils literal notranslate"><span class="pre">print_robot_position.py</span></code>. Gebruik in je programma <code class="docutils literal notranslate"><span class="pre">robot.set_mode(0)</span></code> en <code class="docutils literal notranslate"><span class="pre">robot.set_state(0)</span></code>.</p>
+</section>
+<section id="camera">
+<h2>Camera<a class="headerlink" href="#camera" title="Link to this heading"></a></h2>
+<p><strong>Ik zie een ander camerabeeld (bijvoorbeeld de webcam van mijn laptop).</strong>
+Zet <code class="docutils literal notranslate"><span class="pre">CAMERA_INDEX</span></code> in <code class="docutils literal notranslate"><span class="pre">workspace/config.py</span></code> op 1 of 2.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">RuntimeError:</span> <span class="pre">No</span> <span class="pre">camera</span> <span class="pre">found</span></code> of <code class="docutils literal notranslate"><span class="pre">Camera</span> <span class="pre">0</span> <span class="pre">gives</span> <span class="pre">no</span> <span class="pre">images</span></code>.</strong>
+Controleer de USB-kabel, sluit andere programma’s die de camera gebruiken (Teams, de Camera-app) en probeer een andere USB-poort.</p>
+<p><strong>Het beeld is te donker of te licht.</strong>
+Pas <code class="docutils literal notranslate"><span class="pre">CAMERA_BRIGHTNESS</span></code> in <code class="docutils literal notranslate"><span class="pre">config.py</span></code> aan (1.0 is ongewijzigd).</p>
+</section>
+<section id="markers-en-objectherkenning">
+<h2>Markers en objectherkenning<a class="headerlink" href="#markers-en-objectherkenning" title="Link to this heading"></a></h2>
+<p><strong><code class="docutils literal notranslate"><span class="pre">Workspace</span> <span class="pre">markers</span> <span class="pre">not</span> <span class="pre">found</span></code> of <code class="docutils literal notranslate"><span class="pre">Markers</span> <span class="pre">Not</span> <span class="pre">Found</span> <span class="pre">!</span></code>.</strong>
+Alle vier markers moeten volledig in beeld zijn. Voorkom schaduwen en glimmend licht op het papier, en verschuif het werkvlak tot <code class="docutils literal notranslate"><span class="pre">markerTest.py</span></code> vier genummerde markers toont.</p>
+<p><strong>Mijn object wordt niet gevonden.</strong>
+Bepaal de HSV-waarden opnieuw met <code class="docutils literal notranslate"><span class="pre">tools/hsvFilterFromStream.py</span></code> en gebruik ze in je programma, zie <a class="reference internal" href="assignment_2.html"><span class="std std-doc">opdracht 2</span></a>. Rood heeft de optie “Revers HUE” nodig, omdat rood aan beide uiteinden van de hue-schaal ligt.</p>
+<p><strong>Er gaan veel vensters open (<code class="docutils literal notranslate"><span class="pre">Work</span></code>, <code class="docutils literal notranslate"><span class="pre">Threshold</span></code>).</strong>
+Dat zijn hulpbeelden van de objectdetector. Zet <code class="docutils literal notranslate"><span class="pre">SHOW_DETECTOR_WINDOWS</span> <span class="pre">=</span> <span class="pre">False</span></code> in <code class="docutils literal notranslate"><span class="pre">config.py</span></code> om ze uit te zetten.</p>
+</section>
+<section id="kalibratie-en-pick-and-place">
+<h2>Kalibratie en pick-and-place<a class="headerlink" href="#kalibratie-en-pick-and-place" title="Link to this heading"></a></h2>
+<p><strong><code class="docutils literal notranslate"><span class="pre">Workspace</span> <span class="pre">file</span> <span class="pre">contains</span> <span class="pre">(almost)</span> <span class="pre">identical</span> <span class="pre">corner</span> <span class="pre">points</span></code>.</strong>
+De kalibratie is mislukt: de vier punten liggen op dezelfde plek. Voer <code class="docutils literal notranslate"><span class="pre">tools/calibrate_workspace.py</span></code> opnieuw uit en beweeg de kalibratietool echt naar elke marker voordat je op Enter drukt.</p>
+<p><strong>De robot pakt net naast het object.</strong>
+Kalibreer het werkvlak opnieuw (het werkvlak kan verschoven zijn). Grijpt de robot te hoog of te laag, pas dan <code class="docutils literal notranslate"><span class="pre">GRASP_Z_OFFSET</span></code> aan; staat de gripper scheef, pas dan <code class="docutils literal notranslate"><span class="pre">GRIPPER_YAW_OFFSET</span></code> aan.</p>
+<p><strong>De gripper gaat open als hij dicht moet.</strong>
+Zet <code class="docutils literal notranslate"><span class="pre">GRIPPER_INVERTED</span></code> in <code class="docutils literal notranslate"><span class="pre">workspace/config.py</span></code> om (van <code class="docutils literal notranslate"><span class="pre">True</span></code> naar <code class="docutils literal notranslate"><span class="pre">False</span></code> of andersom).</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Voettekst">
+        <a href="teacher_manual.html" class="btn btn-neutral float-left" title="Docentenhandleiding" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Vorige</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Gerard Harkema.</p>
+  </div>
+
+  Gebouwd met <a href="https://www.sphinx-doc.org/">Sphinx</a> met een
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">thema</a>
+    geleverd door <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

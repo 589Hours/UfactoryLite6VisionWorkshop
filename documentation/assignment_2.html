@@ -1,0 +1,350 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="nl" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opdracht 2: Part picking and placing with vision &mdash; Workshop Vision Driven Robotics 0.1 documentatie</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=a57088fb"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script src="../_static/translations.js?v=e4d38c6a"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Zoeken" href="../search.html" />
+    <link rel="next" title="Opdracht 3: Part Picking met AI" href="assignment_3.html" />
+    <link rel="prev" title="Opdracht 1: Part picking and placing" href="assignment_1.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Workshop Vision Driven Robotics
+              <img src="../_static/avans-hogeschool-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Zoek in documentatie" aria-label="Zoek in documentatie" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigatiemenu">
+              <p class="caption" role="heading"><span class="caption-text">Inhoudsopgave:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Inleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="install.html">Installatie van de software</a></li>
+<li class="toctree-l1"><a class="reference internal" href="setup.html">Aansluiten van de uFactory Lite6 robot op de development-computer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment_1.html">Opdracht 1: Part picking and placing</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Opdracht 2: Part picking and placing with vision</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#voorbereidingen">Voorbereidingen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#montage-van-de-camera">Montage van de camera</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#maken-van-een-workspace">Maken van een workspace</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#testen-van-de-camera-met-de-workspace">Testen van de camera met de workspace</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#objectparameters-bepalen">Objectparameters bepalen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#kleurspectra-van-de-op-te-pakken-objecten-bepalen">Kleurspectra van de op te pakken objecten bepalen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#testen-van-de-kleurspectra">Testen van de kleurspectra</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#kalibratie-van-de-workspace">Kalibratie van de workspace</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#grijphoogte-instellen">Grijphoogte instellen</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#testen-van-enkelvoudige-pick-and-place">Testen van enkelvoudige Pick and Place</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#opdracht-2-1">Opdracht 2.1</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#tips-voor-opdracht-2-1">Tips voor opdracht 2.1</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="assignment_3.html">Opdracht 3: Part Picking met AI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples_README.html">Voorbeelden</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tools_README.html">Tools</a></li>
+<li class="toctree-l1"><a class="reference internal" href="xarm_support_README.html">xarm_support-bibliotheek</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vision_README.html">Vision-bibliotheek</a></li>
+<li class="toctree-l1"><a class="reference internal" href="xarm_api.html">xArm API Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="teacher_manual.html">Docentenhandleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">Veelgestelde vragen</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Navigatiemenu voor mobiel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Workshop Vision Driven Robotics</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Paginanavigatie">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Opdracht 2: Part picking and placing with vision</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/documentation/assignment_2.md.txt" rel="nofollow"> Bekijk paginabron</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="opdracht-2-part-picking-and-placing-with-vision">
+<h1>Opdracht 2: Part picking and placing with vision<a class="headerlink" href="#opdracht-2-part-picking-and-placing-with-vision" title="Link to this heading"></a></h1>
+<p>In deze opdracht gaan we aan de slag met het oppakken en plaatsen van objecten met behulp van vision. De objecten worden herkend door de camera op basis van kleur en vorm.</p>
+<section id="voorbereidingen">
+<h2>Voorbereidingen<a class="headerlink" href="#voorbereidingen" title="Link to this heading"></a></h2>
+<section id="montage-van-de-camera">
+<h3>Montage van de camera<a class="headerlink" href="#montage-van-de-camera" title="Link to this heading"></a></h3>
+<p>Monteer de camera op de aangegeven positie zoals te zien is in de onderstaande afbeeldingen.
+<img alt="image" src="../_images/camera_mount1.jpg" /></p>
+<p><img alt="image" src="../_images/camera_mount2.jpg" /></p>
+</section>
+<section id="maken-van-een-workspace">
+<h3>Maken van een workspace<a class="headerlink" href="#maken-van-een-workspace" title="Link to this heading"></a></h3>
+<p>Druk het bestand <code class="docutils literal notranslate"><span class="pre">RobotVisionWorkspaceV2.pdf</span></code> (te vinden in de map <code class="docutils literal notranslate"><span class="pre">support/workspace</span></code>) af met een printer en positioneer de workspace onder de robot.</p>
+</section>
+<section id="testen-van-de-camera-met-de-workspace">
+<h3>Testen van de camera met de workspace<a class="headerlink" href="#testen-van-de-camera-met-de-workspace" title="Link to this heading"></a></h3>
+<p>Start het programma <code class="docutils literal notranslate"><span class="pre">markerTest.py</span></code> (map <code class="docutils literal notranslate"><span class="pre">workspace/examples</span></code>, zie ook <a class="reference internal" href="examples_README.html"><span class="std std-doc">examples_README.md</span></a>) en bestudeer de weergegeven afbeeldingen. Controleer of alle markers correct worden herkend. Zie onderstaande afbeelding voor een voorbeeld.</p>
+<p><img alt="image" src="../_images/object_detector_markers.png" />
+Als dit niet correct wordt weergegeven, verschuif dan de workspace zodat alle markers correct worden herkend.</p>
+<p>Fixeer de workspace (met tape) zodat deze niet meer verschuift.</p>
+</section>
+</section>
+<section id="objectparameters-bepalen">
+<h2>Objectparameters bepalen<a class="headerlink" href="#objectparameters-bepalen" title="Link to this heading"></a></h2>
+<p>De objectparameters bestaan uit de HSV-kleurwaarden en de vorm van het object.</p>
+<section id="kleurspectra-van-de-op-te-pakken-objecten-bepalen">
+<h3>Kleurspectra van de op te pakken objecten bepalen<a class="headerlink" href="#kleurspectra-van-de-op-te-pakken-objecten-bepalen" title="Link to this heading"></a></h3>
+<p>Leg een object op de workspace zodat de camera het kan waarnemen.
+Start de tool <code class="docutils literal notranslate"><span class="pre">hsvFilterFromStream.py</span></code> (map <code class="docutils literal notranslate"><span class="pre">workspace/tools</span></code>, zie ook <a class="reference internal" href="tools_README.html"><span class="std std-doc">tools_README.md</span></a>) en bepaal voor elk object de juiste HSV-kleurwaarden. Verplaats de sliders totdat alleen het object zichtbaar is en de achtergrond wordt uitgesloten.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Werk zorgvuldig en kijk goed wat er gebeurt bij het verplaatsen van elke afzonderlijke slider.</p>
+</div>
+<p>Hieronder is een voorbeeld voor de kleur rood weergegeven.
+<img alt="image" src="../_images/hsv_source_image.png" /></p>
+<ul class="simple">
+<li><p>Orgineel beeld</p></li>
+</ul>
+<p><img alt="image" src="../_images/hsv_sliders_red.png" /></p>
+<ul class="simple">
+<li><p>Slider instellingen</p></li>
+</ul>
+<p>Noteer deze waarden zorgvuldig, aangezien ze later gebruikt worden voor het herkennen van de objecten.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Verschuif de objecten over de gehele workspace om te controleren of de kleurwaarden consistent worden herkend.</p>
+</div>
+</section>
+<section id="testen-van-de-kleurspectra">
+<h3>Testen van de kleurspectra<a class="headerlink" href="#testen-van-de-kleurspectra" title="Link to this heading"></a></h3>
+<p>Start het programma <code class="docutils literal notranslate"><span class="pre">ObjectDetectorTest.py</span></code> (map <code class="docutils literal notranslate"><span class="pre">workspace/examples</span></code>) om te controleren of de objecten correct worden herkend.</p>
+<p>Je kunt het type object en de kleur aanpassen in de code om te testen of de objecten correct worden herkend.</p>
+<p>Zoek het volgende codefragment in <code class="docutils literal notranslate"><span class="pre">ObjectDetectorTest.py</span></code> en pas het aan om het gewenste object en kleur te testen.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">detector</span> <span class="o">=</span> <span class="n">ObjectDetector</span><span class="p">(</span>
+    <span class="n">obj_type</span><span class="o">=</span><span class="n">OBJECT_TYPE</span><span class="p">,</span> <span class="n">obj_color</span><span class="o">=</span><span class="n">OBJECT_COLOR</span><span class="p">,</span>
+    <span class="n">workspace_ratio</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">ret_image_bool</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+<p>De waardes voor <code class="docutils literal notranslate"><span class="pre">OBJECT_TYPE</span></code> en <code class="docutils literal notranslate"><span class="pre">OBJECT_COLOR</span></code> zijn bovenin het programma gedefineerd.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">OBJECT_TYPE</span> <span class="o">=</span> <span class="n">ObjectType</span><span class="o">.</span><span class="n">ANY</span>
+<span class="n">OBJECT_COLOR</span> <span class="o">=</span> <span class="n">ColorHSV</span><span class="o">.</span><span class="n">BLUE</span>
+</pre></div>
+</div>
+<p>De volgende <code class="docutils literal notranslate"><span class="pre">obj_type</span></code>-waarden zijn gedefinieerd (zie <code class="docutils literal notranslate"><span class="pre">libraries/vision/enums.py</span></code>):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">ObjectType</span><span class="p">:</span>
+    <span class="n">SQUARE</span> <span class="o">=</span> <span class="mi">4</span>
+    <span class="n">CIRCLE</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+    <span class="n">ANY</span> <span class="o">=</span> <span class="mi">0</span>
+</pre></div>
+</div>
+<p>De volgende <code class="docutils literal notranslate"><span class="pre">obj_color</span></code>-waarden zijn gedefinieerd:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">ColorHSV</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    MIN HSV, MAX HSV, Invert Hue (bool)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">BLUE</span> <span class="o">=</span> <span class="p">[</span><span class="mi">90</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">85</span><span class="p">],</span> <span class="p">[</span><span class="mi">125</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">],</span> <span class="kc">False</span>
+    <span class="n">RED</span> <span class="o">=</span> <span class="p">[</span><span class="mi">15</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">75</span><span class="p">],</span> <span class="p">[</span><span class="mi">170</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">],</span> <span class="kc">True</span>
+    <span class="n">GREEN</span> <span class="o">=</span> <span class="p">[</span><span class="mi">40</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">75</span><span class="p">],</span> <span class="p">[</span><span class="mi">85</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">],</span> <span class="kc">False</span>
+    <span class="n">ANY</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">100</span><span class="p">],</span> <span class="p">[</span><span class="mi">179</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">],</span> <span class="kc">False</span>
+</pre></div>
+</div>
+<p>Je kunt ook eigen kleurwaarden gebruiken door een tuple van de vorm <code class="docutils literal notranslate"><span class="pre">([MIN_H,</span> <span class="pre">MIN_S,</span> <span class="pre">MIN_V],</span> <span class="pre">[MAX_H,</span> <span class="pre">MAX_S,</span> <span class="pre">MAX_V],</span> <span class="pre">Invert_Hue)</span></code> op te geven. Zie het voorbeeld hieronder.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">detector</span> <span class="o">=</span> <span class="n">ObjectDetector</span><span class="p">(</span>
+    <span class="n">obj_type</span><span class="o">=</span><span class="n">ObjectType</span><span class="o">.</span><span class="n">ANY</span><span class="p">,</span>  <span class="n">obj_color</span><span class="o">=</span><span class="p">([</span><span class="mi">15</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">75</span><span class="p">],</span> <span class="p">[</span><span class="mi">170</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">],</span> <span class="kc">True</span><span class="p">),</span>
+    <span class="n">workspace_ratio</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">ret_image_bool</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+<p>In onderstaande afbeelding kun je zien hoe een object wordt herkend op basis van de kleurwaarden die je hebt ingesteld.
+<img alt="image" src="../_images/object_detector_results.png" /></p>
+<p>De waarden die de objectdetector geeft zijn relatief, in % t.o.v. marker 1 in de workspace. Marker 1 dient als referentiepunt voor de kalibratie van de workspace. Later worden deze waarden omgerekend naar absolute coördinaten in de workspace (ten opzichte van de robot).</p>
+</section>
+</section>
+<section id="kalibratie-van-de-workspace">
+<h2>Kalibratie van de workspace<a class="headerlink" href="#kalibratie-van-de-workspace" title="Link to this heading"></a></h2>
+<p>Om de workspace correct te kalibreren, gebruik je het script <code class="docutils literal notranslate"><span class="pre">calibrate_workspace.py</span></code> (map <code class="docutils literal notranslate"><span class="pre">workspace/tools</span></code>, zie ook <a class="reference internal" href="tools_README.html"><span class="std std-doc">tools_README.md</span></a>). Dit script helpt bij het instellen van de referentiepunten in de workspace zodat de objectdetector de positie van objecten nauwkeurig kan bepalen.</p>
+<p>Plaats in de gripper van de robot een kalibratietool, zie afbeelding hieronder.</p>
+<p><img alt="image" src="../_images/calibarion_tool.jpg" /></p>
+<p>Voer het script <code class="docutils literal notranslate"><span class="pre">calibrate_workspace.py</span></code> uit om de kalibratie van de workspace te starten. Het script zal je begeleiden bij het instellen van de referentiepunten.
+Zorg dat je de markers nauwkeurig “aanwijst” met de kalibratietool. De kalibratietool dient loodrecht te worden gehouden tijdens het aanwijzen van de markers; het programma geeft een waarschuwing als dit niet correct gebeurt.</p>
+<p><img alt="image" src="../_images/calibration_point.jpg" /></p>
+<p>Na het succesvol kalibreren van de workspace wordt het JSON-bestand <code class="docutils literal notranslate"><span class="pre">workspace/workspace.json</span></code> aangemaakt met de kalibratiegegevens van de workspace. Een voorbeeld van de inhoud van dit bestand is hieronder weergegeven.</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="nt">&quot;UpperLeftPose&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;x&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">173.642838</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;y&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">-116.241768</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;z&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">90.18734</span><span class="p">},</span><span class="w"> </span><span class="nt">&quot;UpperRightPose&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;x&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">172.243362</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;y&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">128.624191</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;z&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">88.854294</span><span class="p">},</span><span class="w"> </span><span class="nt">&quot;LowerRightPose&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;x&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">413.970306</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;y&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">116.073051</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;z&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">89.728302</span><span class="p">},</span><span class="w"> </span><span class="nt">&quot;LowerLeftPose&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;x&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">414.263641</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;y&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">-110.855942</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;z&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">91.140907</span><span class="p">}}</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Notitie</p>
+<p>Als de workspace verschoven is, moet je de kalibratie opnieuw uitvoeren om ervoor te zorgen dat de objectdetector de juiste posities van de objecten kan bepalen.</p>
+</div>
+<section id="grijphoogte-instellen">
+<h3>Grijphoogte instellen<a class="headerlink" href="#grijphoogte-instellen" title="Link to this heading"></a></h3>
+<p>De <code class="docutils literal notranslate"><span class="pre">z</span></code>-waarden in <code class="docutils literal notranslate"><span class="pre">workspace.json</span></code> zijn de robotposities waarbij de <strong>punt van de kalibratietool</strong> het papier raakt. De pick-and-place-scripts grijpen op die hoogte plus <code class="docutils literal notranslate"><span class="pre">GRASP_Z_OFFSET</span></code> (bovenin het script, standaard <code class="docutils literal notranslate"><span class="pre">0.0</span></code> mm). Dat klopt alleen als het grijppunt van de gripper even ver onder de robotflens zit als de punt van de kalibratietool. Is dat niet zo, dan grijpt de robot steeds te hoog of te laag.</p>
+<p>Zo bepaal je <code class="docutils literal notranslate"><span class="pre">GRASP_Z_OFFSET</span></code>:</p>
+<ol class="arabic simple">
+<li><p>Leg een object op het werkvlak en zet de robot met de hand zo neer dat de gripper het object goed kan vastpakken (bijvoorbeeld halverwege de hoogte van het object).</p></li>
+<li><p>Lees de <code class="docutils literal notranslate"><span class="pre">z</span></code>-waarde af met <code class="docutils literal notranslate"><span class="pre">print_robot_position.py</span></code> (map <code class="docutils literal notranslate"><span class="pre">workspace/tools</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">GRASP_Z_OFFSET</span></code> = deze <code class="docutils literal notranslate"><span class="pre">z</span></code> min de <code class="docutils literal notranslate"><span class="pre">z</span></code> van het werkvlak op die plek (ongeveer het gemiddelde van de vier <code class="docutils literal notranslate"><span class="pre">z</span></code>-waarden in <code class="docutils literal notranslate"><span class="pre">workspace.json</span></code>).</p></li>
+</ol>
+<p>Een positieve waarde betekent hoger grijpen. Gebruik dezelfde waarde in je eigen programma voor opdracht 2.1.</p>
+</section>
+</section>
+<section id="testen-van-enkelvoudige-pick-and-place">
+<h2>Testen van enkelvoudige Pick and Place<a class="headerlink" href="#testen-van-enkelvoudige-pick-and-place" title="Link to this heading"></a></h2>
+<p>Met het script <code class="docutils literal notranslate"><span class="pre">SinglePickAndPlace.py</span></code> (map <code class="docutils literal notranslate"><span class="pre">workspace/examples</span></code>, zie ook <a class="reference internal" href="examples_README.html"><span class="std std-doc">examples_README.md</span></a>) test je de enkelvoudige pick-and-place-functionaliteit van de robot. Het script gebruikt de camera en de objectdetector om een object te herkennen, rekent de positie om naar robotcoördinaten met behulp van de eerder gekalibreerde workspace (<code class="docutils literal notranslate"><span class="pre">workspace.json</span></code>), en stuurt vervolgens de robot aan om het object op te pakken en naar de opgegeven locatie te verplaatsen. Zorg ervoor dat de objecten correct zijn gepositioneerd binnen de gekalibreerde workspace voordat je het script uitvoert.</p>
+<p>Pas bovenin <code class="docutils literal notranslate"><span class="pre">SinglePickAndPlace.py</span></code> de waarden <code class="docutils literal notranslate"><span class="pre">OBJECT_TYPE</span></code> en <code class="docutils literal notranslate"><span class="pre">OBJECT_COLOR</span></code> aan om het gewenste object en de gewenste kleur te testen. Ze worden gebruikt in het volgende codefragment:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">detector</span> <span class="o">=</span> <span class="n">ObjectDetector</span><span class="p">(</span>
+    <span class="n">obj_type</span><span class="o">=</span><span class="n">OBJECT_TYPE</span><span class="p">,</span> <span class="n">obj_color</span><span class="o">=</span><span class="n">OBJECT_COLOR</span><span class="p">,</span>
+    <span class="n">workspace_ratio</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">ret_image_bool</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>Bestudeer de werking van het script en probeer te begrijpen hoe de objectdetector en de robot samenwerken om de pick-and-place-taken uit te voeren.</p>
+</section>
+<section id="opdracht-2-1">
+<h2>Opdracht 2.1<a class="headerlink" href="#opdracht-2-1" title="Link to this heading"></a></h2>
+<p>Maak een programma dat een aantal willekeurige objecten uitsorteert.</p>
+<ul class="simple">
+<li><p>Kleur: Sorteer de objecten op basis van hun kleur.</p></li>
+<li><p>Vorm: Sorteer de objecten op basis van hun vorm (bijvoorbeeld vierkant of rond, zie de klasse <code class="docutils literal notranslate"><span class="pre">ObjectType</span></code> in <code class="docutils literal notranslate"><span class="pre">libraries/vision/enums.py</span></code>).</p></li>
+</ul>
+<p>Het programma moet de objecten detecteren met behulp van de camera en vervolgens de robot aansturen om de objecten naar de juiste locaties te verplaatsen. Je kunt hiervoor het script <code class="docutils literal notranslate"><span class="pre">SinglePickAndPlace.py</span></code> als basis gebruiken.</p>
+<p>Hieronder enkele voorbeeldafbeeldingen van een pick-and-place-opstelling:</p>
+<p><img alt="image" src="../_images/gepositioneerde_objecten.jpg" /></p>
+<p><img alt="image" src="../_images/object_detector_camera.png" /></p>
+<p><img alt="image" src="../_images/object_detector_workspace.png" /></p>
+<section id="tips-voor-opdracht-2-1">
+<h3>Tips voor opdracht 2.1<a class="headerlink" href="#tips-voor-opdracht-2-1" title="Link to this heading"></a></h3>
+<p><strong>Begin klein en bouw stap voor stap uit.</strong>
+Laat eerst één object van één kleur goed oppakken en wegleggen (zoals in <code class="docutils literal notranslate"><span class="pre">SinglePickAndPlace.py</span></code>). Voeg daarna pas een lus, een tweede kleur en de vorm toe. Test na elke stap met de robot.</p>
+<p><strong>Maak van het oppakken en wegleggen een functie.</strong>
+Zet de stappen foto, detectie, omrekenen, pakken en wegleggen in één functie, bijvoorbeeld:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">sorteer_een_object</span><span class="p">(</span><span class="n">robot</span><span class="p">,</span> <span class="n">camera</span><span class="p">,</span> <span class="n">workspace</span><span class="p">,</span> <span class="n">kleur</span><span class="p">,</span> <span class="n">vorm</span><span class="p">,</span> <span class="n">bakje</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Pakt één object van deze kleur en vorm en legt het in het bakje.</span>
+<span class="sd">    Geeft False terug als er geen object (meer) gevonden is.&quot;&quot;&quot;</span>
+    <span class="o">...</span>
+</pre></div>
+</div>
+<p>Je hoofdprogramma wordt dan een paar lussen die deze functie aanroepen.</p>
+<p><strong>Maak na elk opgepakt object een nieuwe foto.</strong>
+Na het oppakken is de situatie op het werkvlak veranderd, en een object kan zijn verschoven. Hergebruik dus geen oude foto of oude posities.</p>
+<p><strong>Bedenk een stopconditie.</strong>
+Als de detector geen object meer vindt (<code class="docutils literal notranslate"><span class="pre">status</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code>), ben je klaar met die kleur of vorm. Zet er ook een maximum aantal pogingen in, zodat je programma niet eindeloos doorgaat als er iets misgaat.</p>
+<p><strong>Kies een strategie voor kleur en vorm.</strong>
+Er zijn twee handige manieren:</p>
+<ul class="simple">
+<li><p>Zoek gericht per combinatie, bijvoorbeeld eerst <code class="docutils literal notranslate"><span class="pre">ColorHSV.RED</span></code> met <code class="docutils literal notranslate"><span class="pre">ObjectType.SQUARE</span></code>, dan <code class="docutils literal notranslate"><span class="pre">ColorHSV.RED</span></code> met <code class="docutils literal notranslate"><span class="pre">ObjectType.CIRCLE</span></code>, enzovoort.</p></li>
+<li><p>Zoek per kleur met <code class="docutils literal notranslate"><span class="pre">ObjectType.ANY</span></code>. De detector geeft dan het grootste object van die kleur, en <code class="docutils literal notranslate"><span class="pre">obj_type</span></code> vertelt je of het vierkant of rond is. Kies daarmee het bakje.</p></li>
+</ul>
+<p>Een kubus ziet de camera van bovenaf als vierkant, een cilinder als cirkel.</p>
+<p><strong>Leg de bakjesposities vast in een dictionary.</strong>
+Dan hoef je bij een extra kleur of vorm alleen een regel toe te voegen:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">bakjes</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="p">(</span><span class="s2">&quot;rood&quot;</span><span class="p">,</span> <span class="n">ObjectType</span><span class="o">.</span><span class="n">SQUARE</span><span class="p">):</span> <span class="p">(</span><span class="mf">190.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">200.0</span><span class="p">,</span> <span class="mf">150.0</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;rood&quot;</span><span class="p">,</span> <span class="n">ObjectType</span><span class="o">.</span><span class="n">CIRCLE</span><span class="p">):</span> <span class="p">(</span><span class="mf">230.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">200.0</span><span class="p">,</span> <span class="mf">150.0</span><span class="p">),</span>
+    <span class="c1"># ...</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Bepaal de posities met <code class="docutils literal notranslate"><span class="pre">print_robot_position.py</span></code> en leg de bakjes <strong>buiten</strong> het werkvlak. Anders ziet de camera de weggelegde objecten opnieuw en probeert de robot ze nog een keer te pakken.</p>
+<p><strong>Gebruik je eigen kleurwaarden.</strong>
+De waarden in <code class="docutils literal notranslate"><span class="pre">ColorHSV</span></code> zijn een startpunt. Zet de waarden die je met <code class="docutils literal notranslate"><span class="pre">hsvFilterFromStream.py</span></code> hebt bepaald als constanten bovenin je programma, bijvoorbeeld <code class="docutils literal notranslate"><span class="pre">MIJN_BLAUW</span> <span class="pre">=</span> <span class="pre">([95,</span> <span class="pre">100,</span> <span class="pre">80],</span> <span class="pre">[125,</span> <span class="pre">255,</span> <span class="pre">255],</span> <span class="pre">False)</span></code>, en geef die mee als <code class="docutils literal notranslate"><span class="pre">obj_color</span></code>.</p>
+<p><strong>Test de herkenning eerst zonder de robot te laten bewegen.</strong>
+Maak met <code class="docutils literal notranslate"><span class="pre">captureImage.py</span></code> een paar foto’s van het werkvlak met objecten erop. Laat de <code class="docutils literal notranslate"><span class="pre">ObjectDetector</span></code> daarna op die opgeslagen foto’s los (<code class="docutils literal notranslate"><span class="pre">cv2.imread(...)</span></code> in plaats van <code class="docutils literal notranslate"><span class="pre">camera.take_photo()</span></code>). Zo kun je kleuren en vormen snel uitproberen, en zie je met de vensters <code class="docutils literal notranslate"><span class="pre">Work</span></code> en <code class="docutils literal notranslate"><span class="pre">Threshold</span></code> wat de detector ziet.</p>
+<p><strong>Controleer de omrekening naar robotcoördinaten.</strong>
+Print de positie die <code class="docutils literal notranslate"><span class="pre">workspace.to_robot()</span></code> teruggeeft voordat de robot beweegt, en vergelijk die met de plek van het object (bijvoorbeeld met <code class="docutils literal notranslate"><span class="pre">print_robot_position.py</span></code>). Met <code class="docutils literal notranslate"><span class="pre">WorkspaceTestRelativePose.py</span></code> zie je welke robotposities bij de hoeken en het midden van het werkvlak horen.</p>
+<p><strong>Werk veilig.</strong>
+Laat de robot eerst op een ruime hoogte boven het object stoppen (maak <code class="docutils literal notranslate"><span class="pre">APPROACH_HEIGHT</span></code> tijdelijk groter) en kijk of de positie klopt voordat je naar beneden gaat. Houd de noodstop binnen bereik.</p>
+<p><strong>Vensters tonen.</strong>
+Gebruik in programma’s met de camera <code class="docutils literal notranslate"><span class="pre">display.show(...)</span></code> en <code class="docutils literal notranslate"><span class="pre">display.wait_key(...)</span></code> uit <code class="docutils literal notranslate"><span class="pre">libraries.vision.display</span></code>, niet <code class="docutils literal notranslate"><span class="pre">cv2.imshow</span></code> en <code class="docutils literal notranslate"><span class="pre">cv2.waitKey</span></code>. Zie de README van de vision-bibliotheek.</p>
+<p><strong>Wordt een object niet gevonden?</strong></p>
+<ul class="simple">
+<li><p>Kijk in het venster <code class="docutils literal notranslate"><span class="pre">Threshold</span></code> of het object wit is en de achtergrond zwart. Zo niet, pas dan je HSV-waarden aan.</p></li>
+<li><p>Is het object wel wit maar wordt het toch niet gevonden? Contouren kleiner dan 400 pixels in het uitgesneden werkvlak worden genegeerd (<code class="docutils literal notranslate"><span class="pre">biggest_contours_finder</span></code> in <code class="docutils literal notranslate"><span class="pre">image_functions.py</span></code>). Een klein object kan daaronder vallen.</p></li>
+<li><p>Wordt een kubus als cirkel herkend of andersom? Leg het object niet tegen een ander object of tegen de rand van het werkvlak aan; dan smelten de contouren samen.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Voettekst">
+        <a href="assignment_1.html" class="btn btn-neutral float-left" title="Opdracht 1: Part picking and placing" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Vorige</a>
+        <a href="assignment_3.html" class="btn btn-neutral float-right" title="Opdracht 3: Part Picking met AI" accesskey="n" rel="next">Volgende <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Gerard Harkema.</p>
+  </div>
+
+  Gebouwd met <a href="https://www.sphinx-doc.org/">Sphinx</a> met een
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">thema</a>
+    geleverd door <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
